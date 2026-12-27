@@ -101,6 +101,7 @@ qat proxy-http --url <mcp-url> --auto-scope --workspace <dir>
 - [FAQ.md](FAQ.md) — short answers incl. "QAT-20 vs QAT Bench v0", audits, limits.
 - [INSTALL.md](INSTALL.md) · [RELEASE.md](RELEASE.md) — install and release pipeline.
 - [../CITATION.cff](../CITATION.cff) — software citation metadata; archived DOI for v2.4.0: 10.5281/zenodo.25463794. No paper DOI or arXiv ID exists.
+- [NEXTGEN_TRIAGE.md](NEXTGEN_TRIAGE.md) — [rendered page](https://yousofalali.github.io/qat/nextgen.html): 2027 agent-evidence triage and QAT positioning; shipped vs proposal, scorecard, 30/60/90-day plan with falsifiers.
 
 ## Concepts
 
