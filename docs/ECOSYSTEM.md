@@ -208,7 +208,7 @@ QAT is **not** a replacement for these categories. It adds a receipt object that
 | **OpenAI Agents SDK function-tool sample** | Tool guardrails wrap function tools | Hosted/built-in tools do not use that guardrail pipeline; document the gap; test with real SDK |
 | **Claude Agent SDK `PreToolUse` sample** | Route/deny direct write/shell tools; guarded tool does the write | Hook is routing/defect-prevention, not an OS sandbox; remove built-ins or deny them; test with real SDK |
 | **GitHub Action Marketplace** | CI verification for `.aegis.json` | Needs Marketplace metadata/release binary path; pin to commit SHA; not on Marketplace today |
-| **PyPI / npm / MCP registry / plugin marketplace** | Distribution | Needs tested packages, trusted publishing/provenance, naming harmonisation, review; not published today |
+| **PyPI / npm / MCP registry / plugin marketplace** | Distribution | MCP Registry metadata-only entry is published; PyPI/npm packages and Marketplace listing are not. Packages still need tested artifacts, trusted publishing/provenance, naming harmonisation and review. |
 | **Awesome-lists / directories** | Discoverability | Only where genuinely relevant; read contribution rules; no mass PRs; no paid placement (see L4) |
 
 **PR kit:** [INTEGRATION_PRS.md](launch/INTEGRATION_PRS.md) exists with per-candidate research, PR templates and anti-spam rules. No external PRs, issues or comments were opened for this preview; no maintainers were contacted.

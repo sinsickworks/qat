@@ -17,7 +17,7 @@ This page separates what is already shipped from what is still a plan. It is not
 | Raw benchmark results | [`bench/aegis-bench-v0/results/`](../bench/aegis-bench-v0/results/) | Commands, exit codes, counts and timings; explicitly self-measurement, not a competitor ranking |
 | Offline verifier | [`docs/aegis.html`](aegis.html) · [`docs/verify-receipt.html`](verify-receipt.html) | Browser-native cryptographic checks without an account or server; see [VERIFY_RECEIPT.md](VERIFY_RECEIPT.md) |
 | CLI contract | `qat aegis verify --json`, `qat aegis-hud --json`, `qat aegis compose --json` | Stable JSON schemas for automated evaluation |
-| MCP server | [`mcp/`](../mcp/) · [`server.json`](../server.json) | Local stdio tools for policy and proof verification; registry publication is owner-gated |
+| MCP server | [`mcp/`](../mcp/) · [`server.json`](../server.json) | Local stdio tools for policy and proof verification; metadata-only Official MCP Registry entry published via OIDC; no hosted endpoint or package |
 | Evidence bundle | [`docs/release-evidence/aegis-preview/`](release-evidence/aegis-preview/) | Signed claims with raw outputs and source snapshot; self-consistent demo key |
 | Trust card | [`docs/agent-trust-card.json`](agent-trust-card.json) | A compact JSON summary of identity, version, commands, proof surfaces and non-claims |
 
@@ -37,7 +37,7 @@ An agent evaluating a dependency usually does four things: **locate** the canoni
 | 1 | Canonical README, `AGENTS.md`, `llms.txt`, sitemap and structured metadata | Shipped on branch; canonical upstream after merge |
 | 2 | Machine-readable claims, raw JSON results, stable CLI JSON and evidence bundle | Shipped on branch |
 | 3 | Zero-install browser verification (signed proof + redacted openings) | Page in tree; hosting at `verify.steadywrk.app` blocked on DNS/hosting authorization |
-| 4 | Agent-installable packages on npm/PyPI/crates.io/GHCR + official MCP registry | Packaging and gated workflow prepared; **nothing published**; blockers in [PUBLISHING.md](PUBLISHING.md) |
+| 4 | Agent-installable packages on npm/PyPI/crates.io/GHCR + official MCP registry | MCP metadata entry published; packages remain unpublished; blockers in [PUBLISHING.md](PUBLISHING.md) |
 | 5 | Agent-readable trust card with version/commit tied to a signed release | Trust-card shape prepared; must be regenerated per release and linked from the release |
 | 6 | Independent agent/red-team reproductions and published negative results | Open invitation; none yet |
 
@@ -53,7 +53,7 @@ An agent evaluating a dependency usually does four things: **locate** the canoni
 
 1. After upstream merge, confirm the canonical URLs in `AGENTS.md`, `llms.txt` and JSON-LD and submit the sitemap to search consoles.
 2. Publish a stable release, then rebuild the evidence bundle and trust card against that tag.
-3. Configure trusted publishing for PyPI/npm/crates.io/GHCR and register the MCP entry only after the release prerequisites.
+3. Configure trusted publishing for PyPI/npm/crates.io/GHCR and add real package/remotes metadata to the MCP entry only when those install artifacts exist.
 4. Put an evaluated, reproducible quick-start in package READMEs so an agent can run `aegis demo` and `aegis-hud --json` immediately after install.
 5. Invite independent agent runs of the attack range and publish both passing and failing results.
 6. Keep `docs/BATTLEFIELD.md` and the claim ledger synchronized with primary sources; corrections are part of the evidence.
