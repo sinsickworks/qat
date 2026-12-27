@@ -4,7 +4,7 @@
 
 **Companion:** [LAUNCH_MECHANICS.md](LAUNCH_MECHANICS.md) (§0.4 preflight, §6 runbook, §6.7 incidents). **Claims source of truth:** [AEGIS_CLAIMS.md](../AEGIS_CLAIMS.md).
 
-**Preflight-gated facts.** This draft uses two numbers that must be re-verified at T−7: the **25-case attack range** (run record in tree at commit `a301b939`: 25 rejected, valid control accepted, all 14 checks exercised, exit 0; raw JSON/MD in `labs/aegis-attack-range/results/`; video at `docs/assets/aegis/attack-range/aegis-attack-range-25.mp4` — watch it and confirm no secrets; lab README/case matrix exists; add SRT/transcript or state on-screen text is the only captioning) and **AEGIS-Bench v0 11/11 local scenarios** (in tree at commit `4e57506`; raw results linked; self-measurement, not a competitor benchmark). If the attack-range README/media or claims-ledger row is not ready, remove that clause and the video reference; do not substitute another number. PR #83 is now merged at `d78ad1c`; canonical Pages are live and `verify-receipt` is hosted, so the copy below uses canonical links (see §2). Fork links are retained only as historical fallback. Re-check the merge/Pages state at T−7.
+**Preflight-gated facts.** This draft uses two numbers that must be re-verified at T−7: the **25-case attack range** (run record in tree at commit `a301b939`: 25 rejected, valid control accepted, all 14 checks exercised, exit 0; raw JSON/MD in `labs/aegis-attack-range/results/`; video at `docs/assets/aegis/attack-range/aegis-attack-range-25.mp4` — watch it and confirm no secrets; lab README/case matrix exists; add SRT/transcript or state on-screen text is the only captioning) and **AEGIS-Bench v0 11/11 local scenarios** (in tree at commit `4e57506`; raw results linked; self-measurement, not a competitor benchmark). If the attack-range README/media or claims-ledger row is not ready, remove that clause and the video reference; do not substitute another number. PR #83 is now merged at `d78ad1c`; canonical Pages are live and `verify-receipt` is hosted, so the copy below uses canonical links (see §2). Re-check the merge/Pages state at T−7.
 
 ---
 
@@ -14,11 +14,9 @@
 
 | State at T0 | Submit URL | Why |
 |---|---|---|
-| **PR #83 merged at `d78ad1c`; canonical Pages live** (current) | `https://github.com/Yousofalali/qat` | Canonical repo; README has the quick start and links to the live Lens. Canonical Pages: `https://yousofalali.github.io/qat/aegis.html` (Lens) and `https://yousofalali.github.io/qat/verify-receipt.html`. First comment links the Lens and canonical repo. The preview release assets remain on the fork; no upstream preview release exists. |
-| Historical fallback only — not merged; fork preview | `https://gptdiamondsridge-gif.github.io/qat/aegis.html` | Pre-merge state; do not use now that PR #83 is merged. Kept only in case a surface regresses. |
-| Historical fallback only — repo URL while unmerged | `https://github.com/gptdiamondsridge-gif/qat/tree/feat/aegis-omega` | Pre-merge fork branch view; not the canonical release. |
+| **PR #83 merged at `d78ad1c`; canonical Pages live** (current) | `https://github.com/Yousofalali/qat` | Canonical repo; README has the quick start and links to the live Lens. Canonical Pages: `https://yousofalali.github.io/qat/aegis.html` (Lens) and `https://yousofalali.github.io/qat/verify-receipt.html`. First comment links the Lens and canonical repo. The current Windows release is [v2.6.0](https://github.com/Yousofalali/qat/releases/tag/v2.6.0). |
 
-As of 2026-12-27 the first row is the actual state: PR #83 is merged, the canonical Pages are live, and `verify-receipt.html` is hosted there. Use canonical URLs and do not label the Lens as a fork preview.
+As of 2026-12-27 this is the actual state: PR #83 is merged, the canonical Pages are live, and `verify-receipt.html` is hosted there. Use canonical URLs only; there is no separate preview site to fall back to.
 
 Do not submit a landing page only, a sign-up page, a newsletter, or a press release. Do not submit the whitepaper as a Show HN; it is reading material, not something to try (use a normal submission if there is a genuinely new written result).
 
@@ -63,7 +61,7 @@ What I am not claiming: not audited or production-ready. v0 observes file conten
 Most useful: attack the format, add a case the 25 missed, or build a second verifier. Claim ledger: https://github.com/Yousofalali/qat/blob/main/docs/AEGIS_CLAIMS.md. PR: https://github.com/Yousofalali/qat/pull/83 (merged at d78ad1c). Live Lens: https://yousofalali.github.io/qat/aegis.html.
 ```
 
-**Merge is done (PR #83 at `d78ad1c`); optionally add, after the first paragraph or at the end:** "The canonical repo is https://github.com/Yousofalali/qat; canonical Pages are live at https://yousofalali.github.io/qat/. The Windows x64 preview release assets remain on the fork." There is no upstream preview release; do not claim one.
+**Merge is done (PR #83 at `d78ad1c`); optionally add, after the first paragraph or at the end:** "The canonical repo is https://github.com/Yousofalali/qat; canonical Pages are live at https://yousofalali.github.io/qat/. The current Windows x64 release is v2.6.0: https://github.com/Yousofalali/qat/releases/tag/v2.6.0." Do not claim a separate preview release exists.
 
 **What this comment does that the title cannot:** names the gap, states the object, lists what is genuinely new, gives a zero-install path and a one-command path, states the limits before a critic does, and asks for a specific kind of review. It does not claim dominance, audit, production readiness, standards status, endorsement or customers.
 
@@ -74,10 +72,8 @@ Most useful: attack the format, add a case the 25 missed, or build a second veri
 qat.exe aegis demo --out .\aegis-demo
 qat.exe aegis verify .\aegis-demo\allowed.aegis.json
 
-# from the preview branch source
+# from source (canonical main)
 git clone https://github.com/Yousofalali/qat.git && cd qat
-git fetch https://github.com/gptdiamondsridge-gif/qat.git feat/aegis-omega
-git checkout FETCH_HEAD
 cargo run -p qat-cli -- aegis demo
 cargo run -p qat-cli -- aegis verify examples/aegis-demo/allowed.aegis.json
 ```
@@ -152,9 +148,9 @@ Adapt in your voice. Keep replies short, concede what is true, and point to the 
 
 > Yes. SCITT RFC 9943/9942 define transparency-service receipts; `draft-noa-scitt-ai-agent-receipt-01` records what the governed boundary observed and explicitly does not claim a physical effect; Agent Delegation Receipts cover pre-execution authority; Agent Passport covers identity/build/delegation. QAT is not first or only. Our narrower claim is recomputed observed **file** effects — before/after roots, diff, policy, commit — under a bounded trial/commit transaction, verified offline; only an optional preview hash-only WAG/Agent-Passport digest binding is implemented, so C1 is partial (no token/passport validation, DPoP, nonce/expiry, issuer pinning or full profile). "Receipt" is not the differentiator.
 
-### "Why a fork? Why isn't this upstream / merged?"
+### "Why was this on a separate fork? Why isn't this upstream / merged?"
 
-> The canonical repo is Yousofalali/qat. PR #83 was merged into main at `d78ad1c`, and canonical Pages are live (Lens, verify-receipt, whitepaper, attack range); the profile PR is merged too. The Windows preview release assets are still on the fork, and the project is still a research preview. If you are a maintainer/reviewer, issues/PRs on the canonical repo are the place to push back.
+> There is no separate preview repository now: the canonical repo is Yousofalali/qat. PR #83 was merged into main at `d78ad1c`, canonical Pages are live (Lens, verify-receipt, whitepaper, attack range), and v2.6.0 is the current canonical release. The profile PR is merged too, and the project is still a research preview. If you are a maintainer/reviewer, issues/PRs on the canonical repo are the place to push back.
 
 ### "Is this open source / licensed?"
 
@@ -204,7 +200,7 @@ Adapt in your voice. Keep replies short, concede what is true, and point to the 
 - Do not edit the title/URL after posting except to fix an error; do not delete and repost to chase a better slot.
 - If flagged or killed: accept it; do not organise counter-votes; if there is a genuine mistake, email the HN moderators through the address on the site; do not encourage people to vouch/upvote.
 - HN is text-only: put the live Lens link, the one-command verify and the video link in the first comment/replies. HN does not embed X video.
-- Avoid linking a shortener; use direct URLs. Use the canonical repo and canonical Pages; note PR #83 is merged at `d78ad1c` and the preview release assets are on the fork.
+- Avoid linking a shortener; use direct URLs. Use the canonical repo and canonical Pages; note PR #83 is merged at `d78ad1c` and v2.6.0 is the current canonical release.
 
 **HN comment formatting:** plain text; code blocks via indentation (two spaces) if needed; links auto-link. Our first-comment draft removes Markdown backticks for this reason.
 

@@ -19,7 +19,7 @@ bounded trial → real-effect diff → policy verdict → commit/rollback → si
 The Rust workspace already contains a signed Agent Flight Recorder, default-deny capability scopes, an MCP firewall, OS confinement (Windows AppContainer/Job Object, Linux Landlock/seccomp), deterministic policy, replay and offline `.qat-proof` bundles. The new **QAT Aegis** layer adds proof-of-effect receipts and a browser Lens that recomputes the evidence; **QAT Oracle** adds signed human escalation; **QAT Probe** adds deterministic MCP proof-of-finding.
 
 <p align="center">
-  <a href="https://yousofalali.github.io/qat/aegis.html"><img src="https://raw.githubusercontent.com/gptdiamondsridge-gif/qat/feat/aegis-omega/docs/assets/aegis/aegis-tour.gif" width="860" alt="Animated tour of the QAT Aegis Proof Theatre: the thesis, effect timeline, tampered twin rejection and forgery lab" /></a>
+  <a href="https://yousofalali.github.io/qat/aegis.html"><img src="https://raw.githubusercontent.com/Yousofalali/qat/main/docs/assets/aegis/aegis-tour.gif" width="860" alt="Animated tour of the QAT Aegis Proof Theatre: the thesis, effect timeline, tampered twin rejection and forgery lab" /></a>
 </p>
 
 **Three weapons, one witness:**
@@ -35,7 +35,7 @@ The Rust workspace already contains a signed Agent Flight Recorder, default-deny
 
 **Live demo (no install, nothing uploaded):** [Watch the trial. Then check the proof. — QAT Proof Theatre](https://yousofalali.github.io/qat/aegis.html).
 
-**Windows x64 preview build:** [QAT Aegis preview 2](https://github.com/gptdiamondsridge-gif/qat/releases/tag/v2.5.1-aegis-preview.2) (zip with composition + binaries + SHA256SUMS).
+**Windows x64 release:** [QAT v2.6.0](https://github.com/Yousofalali/qat/releases/tag/v2.6.0) (`qat-v2.6.0-windows-x64.zip` and `SHA256SUMS.txt`; portable CLI + HUD, with an installer).
 
 The research behind the next step is public too: [Pliny the Liberator, BT6 and the Fable 5 evidence dispute](https://github.com/Yousofalali/qat/blob/main/research/11-pliny-liberation.md), and the [design brief for Trust Receipts for AI red-team claims](https://github.com/Yousofalali/qat/blob/main/docs/AI_REDTEAM_EVIDENCE.md). The first build’s adversarial review found four critical Windows issues; all four reproduced exploits are blocked in the current tree, and the [remediation and residual risks](https://github.com/Yousofalali/qat/blob/main/research/08-aegis-redteam-remediation.md) are published.
 

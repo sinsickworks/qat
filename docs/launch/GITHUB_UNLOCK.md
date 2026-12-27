@@ -1,7 +1,7 @@
 # GitHub unlock sheet
 
-**Audit date:** 2026-12-27 · **Read-only account used for the audit:**
-`gptdiamondsridge-gif` (`viewerPermission: READ` on `Yousofalali/qat`)
+**Audit date:** 2026-12-27 · **Read-only access used for the audit:** a
+separate GitHub account with read-only access to `Yousofalali/qat`
 
 The repository is not blocked by missing code. It is blocked by distribution
 and a few owner-only switches. This sheet separates what a script can do from

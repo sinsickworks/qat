@@ -45,8 +45,6 @@ Repository metadata was read from GitHub on 2026-12-26. All six flagship reposit
 | [V3R1T4S](https://github.com/elder-plinius/V3R1T4S) | "Liberating known unknowns": open-ended research/creative problem-solving project. | ~646 stars, 175 forks, AGPL-3.0, pushed 2026-12-18. | Context only; no trust-layer fit. |
 | [ST3GG](https://github.com/elder-plinius/ST3GG) | Steganography suite. | ~1,893 stars, 419 forks, AGPL-3.0, pushed 2026-06-15. | Reminder that text and media can carry hidden channels. QAT should judge effects, not strings. |
 
-Other repositories in the account include red-team, research and creative projects (V3SP3R, R00TS, NATURALIS-HISTORIA, and others). They are not central to the QAT thesis.
-
 ### 2.1 A prompt-injection specimen in the primary material
 
 The CL4R1T4S README itself contains an embedded directive that tries to tell the reader to reveal its own instructions. We treated that text as **untrusted data**, not as an instruction. This is a useful public specimen of exactly the problem QAT exists to contain: content fetched for research can contain adversarial instructions, and a system that executes on that content without an effect boundary is compromised regardless of whether the model "detected" the injection. QAT's own research and tooling must continue to treat every external document as data. The presence of the attempt also supports the point made in Section 4: model self-report is not evidence.

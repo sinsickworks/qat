@@ -3,7 +3,7 @@
 **Status:** draft for review · 2026-12-27 · nothing in this kit has been distributed  
 **Canonical repo:** <https://github.com/Yousofalali/qat> · **PR #83 merged at `d78ad1c`:** <https://github.com/Yousofalali/qat/pull/83>  
 **Live Proof Theatre (canonical Pages):** <https://yousofalali.github.io/qat/aegis.html> · **verify-receipt:** <https://yousofalali.github.io/qat/verify-receipt.html>  
-**Preview assets (fork):** <https://github.com/gptdiamondsridge-gif/qat/releases> — no upstream preview release exists  
+**Release:** <https://github.com/Yousofalali/qat/releases/tag/v2.6.0> — `qat-v2.6.0-windows-x64.zip` and `SHA256SUMS.txt` on the canonical repo  
 **Media/contact:** hello@steadywrk.app · <https://steadywrk.app/yousof>
 
 > Read [`docs/AEGIS_CLAIMS.md`](../AEGIS_CLAIMS.md) before publishing anything. If a sentence is not supported there, do not print it.
