@@ -420,7 +420,7 @@ Heritage explains **why we care** and **how we try to work**; it does not make o
 - [BRAND_NOTES.md](../../assets/brand/BRAND_NOTES.md) — user-supplied mark; eight-pointed star echoes *rub el hizb*/Islamic geometric language; generic geometry/own the wordmark; old tagline not public; brand art separate from Apache-2.0; design notes.
 - [LAUNCH_FILM.md](LAUNCH_FILM.md) — obsidian/Red Sea cyan/Nabataean crimson/platinum; "No stock 'AI brain' imagery. The hero is a filesystem."; Arabic tagline draft needs native review.
 - [PRESS_KIT.md](PRESS_KIT.md) — boilerplate; media contact; what not to print; no endorsement/funding/customer claims.
-- [AEGIS_CLAIMS.md](../AEGIS_CLAIMS.md) · [THREAT_MODEL.md](../THREAT_MODEL.md) · [WHY_QAT.md](../WHY_QAT.md) · [UNTOUCHABLE_2027.md](UNTOUCHABLE_2027.md) · [LAUNCH_MECHANICS.md](LAUNCH_MECHANICS.md) · [VISIBILITY_AUDIT.md](../VISIBILITY_AUDIT.md) — claims, limits, launch guardrails, "untouchable" is internal-only and never a security claim.
+- [AEGIS_CLAIMS.md](../AEGIS_CLAIMS.md) · [THREAT_MODEL.md](../THREAT_MODEL.md) · [WHY_QAT.md](../WHY_QAT.md) · [UNTOUCHABLE_2027.md](UNTOUCHABLE_2027.md) · [LAUNCH_MECHANICS.md](LAUNCH_MECHANICS.md) — claims, limits, launch guardrails, "untouchable" is internal-only and never a security claim.
 - [YOUSOF_PROFILE_README.md](YOUSOF_PROFILE_README.md) — public founder profile draft; "Built in Aqaba. Shared with the world."
 - [AGENTS.md](../../AGENTS.md) — claim discipline; no external side effects without owner authorisation; no fake results; security scope.
 

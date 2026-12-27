@@ -316,7 +316,7 @@ We researched Pliny the Liberator, BT6, TASS, Trendshift, SCITT and frontier rec
 - Clean-tree signed evidence bundle: every required check passes and every claim verifies; ephemeral demo key, self-consistent only.
 - Live public surfaces: v2.6.0 release on `Yousofalali/qat`, merged PR #83, and the canonical Pages site.
 
-Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md), [COMMAND_RECONCILIATION.md](COMMAND_RECONCILIATION.md), [EMAIL_FEEDBACK.md](EMAIL_FEEDBACK.md).
+Full evidence and limits: [AEGIS_CLAIMS.md](AEGIS_CLAIMS.md), [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md), [COMMAND_RECONCILIATION.md](COMMAND_RECONCILIATION.md).
 
 ## Appendix B — External sources for the Fable 5 analysis
 

@@ -275,7 +275,7 @@ Ask a mutual contact for permission to send a **one-paragraph** intro; give them
 
 > QAT Aegis is an open-source evidence layer for agent actions: a bounded trial, an effect diff, a policy verdict and an offline-verifiable receipt. We are running a few evidence-room pilots around one workflow and looking for a technical reviewer, not a buyer. Happy to share the claim ledger and a sample bundle; no endorsement needed.
 
-### 9.2 Email (from an authorised mailbox only; owner signs)
+### 9.2 Email (from an owner-controlled account only; owner signs)
 
 **Subject:** `Evidence room for one agent workflow — 30-minute review?`
 
@@ -375,7 +375,7 @@ Hi [Name] — one follow-up on the evidence-room review. If it is not a priority
 4. **No competitor smear or FUD.** No "joke", "scam", "snake oil", "fake" narratives about other projects/people; no personal attacks; no harassment; no review bombing. Compare categories with primary sources; offer fair tests; do not claim "better than X" without a pre-registered head-to-head.
 5. **No bots, no vote/engagement manipulation.** No fake accounts, sockpuppets, bought stars/reviews, engagement pods, mass DMs, scraped lead lists, or automated social posting. Respect platform rules and anti-spam law.
 6. **No bribery or improper influence.** No gifts, hospitality, kickbacks or facilitation payments to public officials or procurement staff; comply with anti-bribery law (e.g., FCPA/UK Bribery Act/Jordan anti-corruption rules) and the customer's policies; no unregistered lobbying; use official procurement channels.
-7. **Data minimization and privacy.** Default to synthetic/customer-hosted data; previews off; no secrets; no personal data without DPA/transfer analysis; no model training; no sale; retention/deletion agreed; subprocessors disclosed; no personal Gmail/drive for customer data.
+7. **Data minimization and privacy.** Default to synthetic/customer-hosted data; previews off; no secrets; no personal data without DPA/transfer analysis; no model training; no sale; retention/deletion agreed; subprocessors disclosed; no personal consumer email/drive accounts for customer data.
 8. **Export control and sanctions.** Screen customers/end-use; no classified or export-controlled data; no defense work without counsel and proper agreements; do not claim clearances/facilities we do not have.
 9. **No compliance/audit/insurance overclaim.** Not certified, not audited (internal red team only), not SOC 2, not ISO 27001/42001, not HIPAA, not FedRAMP, not GDPR "compliant" (we can support a controller's obligations only with a DPA and counsel), not "EU AI Act compliant", not "insured", not "government-approved", not "security-cleared".
 10. **Truthful pricing and scoping.** No hidden fees, no success fee tied to compliance/audit/insurance, no pressure tactics, no fake scarcity, no bait-and-switch; written scope/exclusions; invoice only after contract; no revenue/ARR claims.
@@ -424,6 +424,6 @@ Hi [Name] — one follow-up on the evidence-room review. If it is not a priority
 - **SOC 2 / AICPA** — [AICPA Trust Services Criteria / proposed 2027 revisions](https://www.aicpa.com/resources/download/aicpa-exposure-drafts-proposed-2027-soc-2-trust-services-criteria-and-description-criteria); SOC 2 is an attestation report, not a certificate; no report exists.
 - **Jordan PDPL / cloud policy / ASEZA** — starting points and primary links in [research/06](../../research/06-strategy-and-moat.md) and [AQABA.md](AQABA.md); confirm with Jordan counsel; the NCSC cloud policy data-classification rules matter for public-sector data.
 - **Export controls / anti-corruption** — apply U.S. (EAR/ITAR, FCPA), EU, UK (Bribery Act) and Jordanian law as applicable; obtain counsel; no classified data; no gifts to officials. This document does not provide legal advice.
-- **Internal:** [AEGIS_CLAIMS.md](../AEGIS_CLAIMS.md), [DESIGN_PARTNERS.md](DESIGN_PARTNERS.md), [BUSINESS_MODEL.md](BUSINESS_MODEL.md), [AQABA.md](AQABA.md), [ENTERPRISE.md](../ENTERPRISE.md), [EVIDENCE_ROOM.md](../EVIDENCE_ROOM.md), [THREAT_MODEL.md](../THREAT_MODEL.md), [HERMETIC.md](../HERMETIC.md), [VISIBILITY_AUDIT.md](../VISIBILITY_AUDIT.md), [strategy memo](../../research/06-strategy-and-moat.md), [LAUNCH_MECHANICS.md](LAUNCH_MECHANICS.md) §3 (category map) and §8 (30/60/90 plan).
+- **Internal:** [AEGIS_CLAIMS.md](../AEGIS_CLAIMS.md), [DESIGN_PARTNERS.md](DESIGN_PARTNERS.md), [BUSINESS_MODEL.md](BUSINESS_MODEL.md), [AQABA.md](AQABA.md), [ENTERPRISE.md](../ENTERPRISE.md), [EVIDENCE_ROOM.md](../EVIDENCE_ROOM.md), [THREAT_MODEL.md](../THREAT_MODEL.md), [HERMETIC.md](../HERMETIC.md), [strategy memo](../../research/06-strategy-and-moat.md), [LAUNCH_MECHANICS.md](LAUNCH_MECHANICS.md) §3 (category map) and §8 (30/60/90 plan).
 
 **Last honesty check:** no customer, pilot, revenue, audit, certification, government endorsement, security clearance, insurance or partnership exists. If any launch copy or outreach says otherwise, it is wrong and must be corrected before sending.

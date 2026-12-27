@@ -50,7 +50,6 @@
 | Integrations | `docs/INTEGRATIONS.md`; `qat proxy-http` + `qat wrap` support for narrow HTTP entries; Claude plugin + skill; `.claude-plugin/marketplace.json`; `claude plugin validate .` passes | **In tree; plugin marketplace submission not done (owner-only)** |
 | Release / artifacts | Fork pre-releases `v2.5.1-aegis-preview.1` and `.2` (`.2` includes composition) with Windows zip, three binaries, SHA256SUMS; `.1` zip checksum verified after download; canonical Pages live | **Fork pre-release only; no upstream Aegis preview release; canonical Pages live** |
 | Visibility / GTM | `docs/launch/GTM.md` (sequence, hooks, SEO, objection handling, guardrails); live Lens; fork topics/description; sitemap; llms.txt/llms-full; social metadata; visual tour GIF | **Executed; PR #83 merged; canonical Pages live; no external posts/emails sent** |
-| Emails on `usufmalkawi@gmail.com` | Authorized via the logged-in Opera Gmail session; read the two relevant QAT threads (Lekan Dennis, Jon Geater); no message calling the repo a “complete joke” found; no replies sent | [`EMAIL_FEEDBACK.md`](EMAIL_FEEDBACK.md) · **read, no replies sent** |
 | “All of it from main repo” | Branch/PR opened from fork into `Yousofalali/qat`; the merge is now complete at `d78ad1c`; canonical Pages live; preview release/metadata remain on the fork | **Resolved for code and Pages; preview release, social preview and registry publication still open** |
 
 ### Roleplay and boundary requests
@@ -128,6 +127,6 @@ gh pr merge 3 -R Yousofalali/Yousofalali --squash --admin
 ## 7. What I still need from you to do the blocked items
 
 1. **Remaining owner actions:** repository social preview upload (GitHub Settings, no API), canonical repo settings, an upstream Aegis preview release (assets currently on the fork), and package/marketplace registry publication. PR #83 merge, profile PR and canonical Pages are already done.
-2. **Say if you want replies sent** from `usufmalkawi@gmail.com` (draft replies are in [`EMAIL_FEEDBACK.md`](EMAIL_FEEDBACK.md)); mailbox reading is done, sending is not. If you meant the `gpt.diamondsridge@gmail.com` handoff thread, point me at it and I’ll read that account specifically.
+2. **Say if you want replies sent** to the feedback threads; reading is done, sending is not.
 3. **Explicit direction on press outreach** and approved quotes; the drafts are ready, nothing was sent.
 4. **Team names/roles/bios** if you want them published; I will not invent people or credentials.

@@ -84,7 +84,7 @@ Yousof works across low-level systems, Rust/C++/Python, deterministic policy, ev
 1. Owner reviews `docs/AEGIS_CLAIMS.md`, `PRESS_RELEASE.md` and this kit.
 2. Choose the target category: AI/agent security, developer tools, open-source systems, Jordan/MENA tech.
 3. Prepare one tailored pitch with the live Lens, one screenshot/GIF, the PR, and a concrete news hook.
-4. Send only from an owner-authorized mailbox. Do not scrape addresses or mass-mail. No embargo or exclusive is promised unless the owner confirms it.
+4. Send only from an owner-controlled email address. Do not scrape addresses or mass-mail. No embargo or exclusive is promised unless the owner confirms it.
 5. Log every outgoing message and answer fact-check questions from the claim ledger.
 
 Nothing has been sent; this kit is preparation.
