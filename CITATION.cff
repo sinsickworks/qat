@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use QAT, the Agent Flight Recorder, in research, benchmarks, or security work, please cite this software release."
 title: "QAT (قَطّ): The Open Agent Flight Recorder"
 type: software
-version: 3.0.0
-date-released: 2026-12-28
+version: 3.0.1
+date-released: 2026-12-30
 license: Apache-2.0
 repository-code: "https://github.com/Yousofalali/qat"
 url: "https://qat.steadywrk.app"

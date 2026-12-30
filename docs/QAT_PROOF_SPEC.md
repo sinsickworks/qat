@@ -136,7 +136,10 @@ ledger database, QAT_HOME or any private key**. It returns exit 0 with JSON
 checks pass, or exit 1 with `{"ok": false, "error": ...}` when any fails. The
 checks, in implementation order, are:
 
-1. `format == "qat-sijill/1"`; `ledger_public_key` is 64 lowercase hex.
+1. The document holds the fields of sections 1 and 2 and no others, and no name
+   stands twice in one object, at any depth. Since v3.0.1; before that, unknown
+   fields were passed over. `format == "qat-sijill/1"`; `ledger_public_key` is 64
+   lowercase hex.
 2. For every record in `snapshot.records` (`verify_record_sequence`):
    - sequence is contiguous from 1 and equals its position;
    - `id` is 64 lowercase hex, equals `blake3`, ids are unique;

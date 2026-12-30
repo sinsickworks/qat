@@ -1,7 +1,7 @@
 {
   "schema": "qat-conformance-vectors/1",
-  "version": "1.0.0",
-  "date": "2026-12-20",
+  "version": "1.1.0",
+  "date": "2026-12-30",
   "status": "draft",
   "description": "Conformance vectors for .qat-proof (qat-sijill/1) verifiers. Pointers to existing fixtures; no proof bytes are copied into this directory.",
   "spec": "docs/specs/draft-almalkawi-qat-sijill-00.md",
@@ -17,9 +17,9 @@
   },
   "tamper_suite": {
     "source": "crates/qat-verify-wasm/tests/tamper.rs",
-    "tests": 24,
+    "tests": 26,
     "base_fixture": "F03",
-    "note": "One vector per test in tamper.rs. T21 and T22 use one representative input each from the grouped malformed/schema tests; T20, T24 are positive controls. The full grouped sets remain in tamper.rs."
+    "note": "One vector per rule in tamper.rs. T21 and T22 use one representative input each from the grouped malformed/schema tests; T24 and T26 are positive controls. The full grouped sets remain in tamper.rs."
   },
   "fixtures": [
     {
@@ -165,6 +165,38 @@
         ]
       },
       "description": "QAT Bench v0 QB-01 tampered proof: 3 mirror-only edits, every record still OK"
+    },
+    {
+      "id": "F09",
+      "path": "crates/qat-verify-wasm/tests/fixtures/long-fractions.qat-proof",
+      "sha256": "73f54b57132b703b572511ddc312cf96b16b9626dcf064de14d67e8405e220a6",
+      "records": 3,
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "d36d4cbd6161975ba90a702935f850f5f4a3d5232bec4eca1e6139f2041d91c5",
+        "bundle_hash": "3562d4f27a2a01792156fb0ce2482ed65b433c426c233380ed7bdb60b868b410"
+      },
+      "description": "Genuine proof with long decimal fractions, written by the Python implementation; refused by the reference verifier up to v3.0.0"
+    },
+    {
+      "id": "F10",
+      "path": "crates/qat-verify-wasm/tests/fixtures/doubled-name.qat-proof",
+      "sha256": "a6c2923d4ae9cd5eb4db041bbeb7edd50d07b5b7fe0ac866f1b7fdb834403f12",
+      "expected": {
+        "verdict": "error",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 0,
+        "flagged_records": [],
+        "error_contains": "duplicate field `evidence`"
+      },
+      "description": "The clean vector with the name \"evidence\" twice in one record"
     }
   ],
   "required": [
@@ -289,7 +321,7 @@
         {
           "op": "replace",
           "pointer": "/snapshot/records/0/node/label",
-          "value": "TAMPERED gateway \u2014 Aqaba"
+          "value": "TAMPERED gateway — Aqaba"
         }
       ]
     },
@@ -323,12 +355,12 @@
         {
           "op": "replace",
           "pointer": "/snapshot/records/0/node/label",
-          "value": "TAMPERED gateway \u2014 Aqaba"
+          "value": "TAMPERED gateway — Aqaba"
         },
         {
           "op": "replace",
           "pointer": "/snapshot/nodes/b300db83e0c4af41aba65ee2ee9e2e1097d166755a3e5b5f2f7734dec99a6358/label",
-          "value": "TAMPERED gateway \u2014 Aqaba"
+          "value": "TAMPERED gateway — Aqaba"
         }
       ]
     },
@@ -850,19 +882,17 @@
     },
     {
       "id": "T20",
-      "source": "crates/qat-verify-wasm/tests/tamper.rs::unknown_fields_are_ignored_and_whitespace_key_order_does_not_matter",
-      "description": "Unknown fields at five levels plus pretty re-serialisation; must still verify",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::a_field_that_nobody_signed_is_refused_wherever_it_stands",
+      "description": "Unknown fields at five levels plus pretty re-serialisation; must be refused since v3.0.1",
       "fixture": "F03",
       "expected": {
-        "verdict": "valid",
-        "exit_code": 0,
-        "ok": true,
-        "verified": true,
-        "records": 10,
+        "verdict": "error",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 0,
         "flagged_records": [],
-        "failed_checks": [],
-        "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
-        "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
+        "error_contains": "unknown field"
       },
       "ops": [
         {
@@ -999,6 +1029,51 @@
         "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
       },
       "ops": []
+    },
+    {
+      "id": "T25",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::a_field_that_nobody_signed_is_refused_wherever_it_stands",
+      "description": "One unknown field beside a signed record",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "error",
+        "exit_code": 1,
+        "ok": false,
+        "verified": false,
+        "records": 0,
+        "flagged_records": [],
+        "error_contains": "unknown field `note`"
+      },
+      "ops": [
+        {
+          "op": "add",
+          "pointer": "/snapshot/records/0/note",
+          "value": "approved by the user"
+        }
+      ]
+    },
+    {
+      "id": "T26",
+      "source": "crates/qat-verify-wasm/tests/tamper.rs::whitespace_and_key_order_do_not_matter",
+      "description": "Pretty re-serialisation, nothing added; must still verify",
+      "fixture": "F03",
+      "expected": {
+        "verdict": "valid",
+        "exit_code": 0,
+        "ok": true,
+        "verified": true,
+        "records": 10,
+        "flagged_records": [],
+        "failed_checks": [],
+        "head": "bc8f416886a4883e4193b5a5a554fdd31e89a08bb93c837e83295f9038d6f87c",
+        "bundle_hash": "1dca13244f0e5e309f969a574f467f21744b6ca6f98db286524ae955f0382ba9"
+      },
+      "ops": [
+        {
+          "op": "reserialize",
+          "indent": 2
+        }
+      ]
     }
   ],
   "extended_fixtures": [

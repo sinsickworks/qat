@@ -10,6 +10,13 @@ and [claims/CLAIMS.json](claims/CLAIMS.json); anything absent from it is not cla
 Items that are not built are listed under *Not shipped* and are **NOT CLAIMED**.
 
 
+## [3.0.1] - 2026-12-30
+
+Two faults in the verifier. Details: [docs/releases/v3.0.1.md](docs/releases/v3.0.1.md).
+
+- **A field that nobody signed is refused.** Up to v3.0.0 the verifier passed over unknown fields, and of two fields with one name it kept the last. Both are errors now, in `qat proof verify` and in `qat_verify.wasm`. The specification and case T20 of the conformance vectors said the opposite and are corrected.
+- **Long decimal fractions are read exactly.** Some genuine proofs with such a number were called changed.
+
 ## [3.0.0] - 2026-12-28
 
 ATI evidence upgrade. Research preview; not independently audited. Technical report: `docs/papers/qat-ati-2027.html`.

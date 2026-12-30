@@ -30,19 +30,23 @@ A conforming `qat-sijill/1` verifier consumes one proof JSON document and emits
 a `qat-verify-report/1` report. The normative keywords MUST, MUST NOT and SHOULD
 are used as in RFC 2119/8174. “Reference outcomes” below are the exact values in
 the vector manifest; a verifier is conforming for v1.0 only if it matches every
-required outcome (all 36 cases by default).
+required outcome (all 40 cases by default).
 
 ### 1.1 Input handling
 
 - MUST accept UTF-8 JSON and MUST reject a leading UTF-8 BOM as a codec
   `error`, not as a proof `invalid` (F05).
 - MUST reject malformed JSON, truncated JSON, trailing data and duplicate object
-  keys as `verdict: "error"` with `records: 0` and no record rows (T21, F05).
+  keys at every depth as `verdict: "error"` with `records: 0` and no record rows
+  (T21, F05, F10).
 - MUST reject schema violations — missing required fields, unknown enum
   variants, wrong field types — as `verdict: "error"` (T22).
-- MUST ignore unknown fields at every level and MUST NOT depend on JSON key
-  order or whitespace; reserialising an otherwise valid proof MUST still verify
-  (T20).
+- MUST reject unknown fields at every level as `verdict: "error"` (T20, T25):
+  nothing may stand in a proof that nobody signed. Until v3.0.0 this document
+  asked for the opposite.
+- MUST read every number as it was signed (F09).
+- MUST NOT depend on JSON key order or whitespace; reserialising an otherwise
+  valid proof MUST still verify (T26).
 - MUST treat the document as untrusted input. Parsing, verification and report
   construction MUST NOT write files or use the network. (The reference verifier
   is a WASI module with no filesystem or network imports.)
@@ -120,11 +124,11 @@ another language can consume the vectors directly.
 | R03 | Reject the 7-record sample with a bad bundle signature (first hex nibble flipped) | `invalid`, exit 1, 7 records, no record flags; failed check `bundle_signature` only |
 | R04 | Reject the 7-record sample with a wrong bundle hash (first hex nibble flipped) | `invalid`, exit 1, 7 records, no record flags; failed check `bundle_hash` only |
 
-**The 24-vector tamper suite** (`T01`–`T24`) mirrors the 24 tests in
+**The 26-vector tamper suite** (`T01`–`T26`) mirrors the tests in
 [`crates/qat-verify-wasm/tests/tamper.rs`](../../crates/qat-verify-wasm/tests/tamper.rs)
 one-for-one, applied to the 10-record clean vector
 ([`clean-vector.qat-proof`](../../crates/qat-verify-wasm/tests/fixtures/clean-vector.qat-proof)).
-`T20` and `T24` are positive controls; `T21` and `T22` use one representative
+`T24` and `T26` are positive controls; `T21` and `T22` use one representative
 input each from the grouped malformed-input and schema-violation tests (the full
 sets remain in `tamper.rs`). The manifest records the exact mutation ops, so the
 vectors are reproducible without reading Rust.
@@ -150,11 +154,13 @@ vectors are reproducible without reading Rust.
 | T17 | `snapshot.nodes` mirror label edited only; no record row flags | invalid | — | nodes_mirror, bundle_hash, bundle_signature |
 | T18 | `snapshot.head` replaced with 0xcd×32 | invalid | — | head, bundle_hash, bundle_signature |
 | T19 | `snapshot.as_of_us` set to 1 | invalid | — | as_of, bundle_hash, bundle_signature |
-| T20 | Unknown fields at five levels plus pretty re-serialisation | valid | — | — |
+| T20 | Unknown fields at five levels plus pretty re-serialisation — `verdict: error` | error | — | — |
 | T21 | Raw input is not JSON (one of 8 malformed inputs) — `verdict: error` | error | — | — |
 | T22 | Required `bundle_hash` removed (one of 7 schema violations) — `verdict: error` | error | — | — |
 | T23 | Records/nodes/edges emptied and head/as_of reset without re-signing | invalid | — | bundle_hash, bundle_signature |
 | T24 | Unmodified clean vector; pinned key/hash/head constants | valid | — | — |
+| T25 | One unknown field beside a signed record — `verdict: error` | error | — | — |
+| T26 | Pretty re-serialisation, nothing added | valid | — | — |
 
 The exact per-record flag lists (for example T01 must produce
 `["content-blake3","content-sha256","signature"]` on record 1, and T04 must
@@ -318,14 +324,14 @@ input and both outputs.
   for the manifest they ran.
 - **Claims.** A passing result supports exactly this claim: “on manifest
   `qat-conformance-vectors/1` v1.0.0, verifier X produced the expected reports
-  for the listed 36 cases.” It does not support “secure”, “compliant”,
+  for the listed 40 cases.” It does not support “secure”, “compliant”,
   “audited”, “bug-free” or “certified” without a separate, named audit.
 - **Reference is first-party.** `qat_verify.wasm` and the vectors were authored
   in the same repository. Expectation values were derived from
   `tamper.rs` and then executed against the wasm; this is regression evidence,
   not independent validation. Independent implementations are the point of the
   conformance programme.
-- **Finite coverage.** 24 tamper vectors, 8 fixtures and 4 headline checks are
+- **Finite coverage.** 26 tamper vectors, 10 fixtures and 4 headline checks are
   targeted mutations, not exhaustive fuzzing. Untested paths (extremely large
   proofs, non-UTF-8 encodings, unusual JSON numbers, unknown future record
   kinds, key rotation) may still differ between implementations. Report them as

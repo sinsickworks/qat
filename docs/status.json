@@ -13,7 +13,7 @@
   },
   "release": {
     "stage": "QAT v3.0.0 ATI evidence upgrade: signed measured kernel confinement evidence, real Linux Landlock/seccomp/BPF-LSM runtime evidence, EAT/CWT pinned-key attestation bound to Aegis receipts, real Bulletproofs ZK passport predicates with offline WASM verifier, QEMU VM/netns/overlay evidence, independent cross-language reproduction kit. Research preview, not externally audited.",
-    "latest_tagged_release": "v3.0.0",
+    "latest_tagged_release": "v3.0.1",
     "aegis_in_latest_tag": true,
     "commit": "f7cfec0b8a37b457c430ff54c69adeaf0a5faf1a",
     "source_tree_sha256": "1bef26786884733655f8938d0eebedc50c54e3dacbc073787c2cf81d3e678a79"
