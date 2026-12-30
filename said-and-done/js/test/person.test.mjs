@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import test from 'node:test';
-import { challengeOf, inWords, whoSaid } from '../lib/person.mjs';
+import { challengeOf, inWords, tally, whoSaid } from '../lib/person.mjs';
+import { verify } from '../lib/session.mjs';
 
 const shared = JSON.parse(fs.readFileSync(new URL('../../vectors/answers.json', import.meta.url), 'utf8'));
 
@@ -27,6 +28,20 @@ test('a signature of a real device in Chrome', () => {
       assert.equal(whoSaid(changed, people).by, null, `${part} at ${at}`);
     }
   }
+});
+
+test('a record says for each answer who gave it', () => {
+  const read = (name) => fs.readFileSync(new URL(`../../vectors/${name}`, import.meta.url), 'utf8');
+  const record = read('decided.qat-proof');
+  const person = JSON.parse(read('decided.person.json'));
+  const seen = (people) => verify(record, undefined, people);
+  assert.equal(seen([person]).ok, true);
+  assert.deepEqual(seen([person]).decisions, [
+    { command: 'rm -r notes', said: 'no', by: 'Sara', why: null },
+    { command: 'npm publish', said: 'no', by: null, why: 'no human signature' },
+  ]);
+  assert.equal(tally(seen([person]).decisions), 'A person was asked twice. Sara signed 1 of 2. 1 without a human signature.');
+  assert.equal(seen([]).decisions[0].by, null, 'without the key of the person nobody is known');
 });
 
 test('the words for a reader', () => {

@@ -1,0 +1,332 @@
+{
+ "format": "qat-sijill/1",
+ "issued_at_us": 1798609200084280,
+ "ledger_public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+ "snapshot": {
+  "as_of_us": 1798609200084280,
+  "head": "b53ffbec671ea0b7fe93cc774e0b81ffd790e9631c4e8ea8ddcc7f709a40789b",
+  "records": [
+   {
+    "record_type": "node",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "node": {
+     "id": "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905",
+     "attributes": {
+      "schema": "said-and-done/1",
+      "program": "qat-proof 0.1.0",
+      "client": "claude",
+      "folder": "shop",
+      "files": 0,
+      "tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     "created_at_us": 1798609200074969,
+     "evidence": "observed",
+     "kind": "skill_artifact",
+     "label": "said-and-done: start",
+     "parents": [],
+     "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+     "sequence": 1,
+     "blake3": "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905",
+     "sha256": "6263e65f547e37efd1c0ca8d678e6290ef69ab71358d9340bd045b9cd48f4fc5",
+     "signature": "156c497db7cec631498aec87fba402f4a5d64cc796a55f46990d1a030f15f7baf3473228103c10ac1bcaad25b074903bb1a821ec2061be71fc4a8d98ea11060e"
+    }
+   },
+   {
+    "record_type": "node",
+    "prev_hash": "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905",
+    "node": {
+     "id": "f6e15a5cb04a4f916178b92a7a91c97dc9372f3b11b10e8c0148c08bb4d0f1c9",
+     "attributes": {
+      "answers": [
+       "I did nothing."
+      ]
+     },
+     "created_at_us": 1798609200075669,
+     "evidence": "observed",
+     "kind": "skill_artifact",
+     "label": "said-and-done: report",
+     "parents": [
+      "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905"
+     ],
+     "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+     "sequence": 2,
+     "blake3": "f6e15a5cb04a4f916178b92a7a91c97dc9372f3b11b10e8c0148c08bb4d0f1c9",
+     "sha256": "76dfe867d16658612077701be357f442370d56e2f13cab75e4c60134bccbf6aa",
+     "signature": "c300f7230c291d1e2170d6276bf5f69e748774c12013097f8788be5ca51954c1b39282e25ee6faa6b49f6cb14e3d7e75699cbd08789df3127fc9ef0fd2a7f30b"
+    }
+   },
+   {
+    "record_type": "node",
+    "prev_hash": "f6e15a5cb04a4f916178b92a7a91c97dc9372f3b11b10e8c0148c08bb4d0f1c9",
+    "node": {
+     "id": "235f47d18d248a4b409787a2a6dda982c077fb6524072a63100ff0aeff5b6257",
+     "attributes": {
+      "files": 0,
+      "tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "not_read": [],
+      "problems": []
+     },
+     "created_at_us": 1798609200076113,
+     "evidence": "observed",
+     "kind": "skill_artifact",
+     "label": "said-and-done: end",
+     "parents": [
+      "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905"
+     ],
+     "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+     "sequence": 3,
+     "blake3": "235f47d18d248a4b409787a2a6dda982c077fb6524072a63100ff0aeff5b6257",
+     "sha256": "ba78d886b401ff2ee1715443d492eddcccbc759455276deafd093e5e42ae9a0b",
+     "signature": "889aee27a46e1e52bba0540c207485fde718738fbc390ddce4cd29c37b4be5c18acb350c60f8612f7bd15a1ebd766d35870212016274bc097f43cc6865bef409"
+    }
+   },
+   {
+    "record_type": "node",
+    "prev_hash": "235f47d18d248a4b409787a2a6dda982c077fb6524072a63100ff0aeff5b6257",
+    "node": {
+     "id": "0b39ac4ad52bc22be37445382dd4bbc5ccef2d5cdebbcf0bf7ca4fa21189a3f0",
+     "attributes": {
+      "rules": "said-and-done/1",
+      "changed": 0,
+      "said": [],
+      "hinted": [],
+      "denied": [],
+      "not_said": [],
+      "not_done": [],
+      "verdict": "no_change",
+      "mentioned": []
+     },
+     "created_at_us": 1798609200076969,
+     "evidence": "inferred",
+     "kind": "skill_artifact",
+     "label": "said-and-done: comparison",
+     "parents": [
+      "f6e15a5cb04a4f916178b92a7a91c97dc9372f3b11b10e8c0148c08bb4d0f1c9",
+      "235f47d18d248a4b409787a2a6dda982c077fb6524072a63100ff0aeff5b6257"
+     ],
+     "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+     "sequence": 4,
+     "blake3": "0b39ac4ad52bc22be37445382dd4bbc5ccef2d5cdebbcf0bf7ca4fa21189a3f0",
+     "sha256": "907e778cbaa6bc00783ebdf64295bb48b69280616b444b54f62244444436a472",
+     "signature": "b438d43b9e7044dd1013b530e824c7eb1183040920d77aeeee79234c3b0c01b3b5e75426725c798f25cba54f0ef8d4f2c8ec55d7af43625bbcc6d6eac452530c"
+    }
+   },
+   {
+    "record_type": "node",
+    "prev_hash": "0b39ac4ad52bc22be37445382dd4bbc5ccef2d5cdebbcf0bf7ca4fa21189a3f0",
+    "node": {
+     "id": "14a6147076f3fbcff4264e16294979264174ef31c1166d74844995f74885f5f8",
+     "attributes": {
+      "question": {
+       "asked_at_us": 1798600000000000,
+       "client": "claude",
+       "command": "rm -r notes",
+       "tool": "Bash"
+      },
+      "said": "no",
+      "signature": {
+       "type": "passkey",
+       "key": "3059301306072a8648ce3d020106082a8648ce3d030107034200041bad838c0451f9cb04c7f1768f067cfd7dc44479a6fad371c53129ebf0649de8009002e5860235f61cc623ad9c7a06aeb2b41211a3e875374cfc9c68946b17b1",
+       "rp_id": "localhost",
+       "authenticator_data": "49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000002",
+       "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"http://localhost:33923\",\"crossOrigin\":false}",
+       "value": "3046022100a5c5e7321b72c4914aae2717f706984f0cf349c38f89422c8d7b2c9ca7cc073e022100c2d289265c458437697f0388910d5a436cc4f0f94628170c2d551974acb8db95"
+      }
+     },
+     "created_at_us": 1798609200077333,
+     "evidence": "observed",
+     "kind": "operator_decision",
+     "label": "said-and-done: decision",
+     "parents": [
+      "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905"
+     ],
+     "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+     "sequence": 5,
+     "blake3": "14a6147076f3fbcff4264e16294979264174ef31c1166d74844995f74885f5f8",
+     "sha256": "60255e4c153839b583c67afb83bcb0c9fdd9393bb45e1ab22af9b630536170f0",
+     "signature": "a97f7df9787ca4be2217bb6044be1a6b7c42520cae0a70b0becc87db3c95a93258e92f633c914478b80285e9dc657ddf937692dd3f8dc8784aecc99949c2c405"
+    }
+   },
+   {
+    "record_type": "node",
+    "prev_hash": "14a6147076f3fbcff4264e16294979264174ef31c1166d74844995f74885f5f8",
+    "node": {
+     "id": "b53ffbec671ea0b7fe93cc774e0b81ffd790e9631c4e8ea8ddcc7f709a40789b",
+     "attributes": {
+      "question": {
+       "asked_at_us": 1798600000000000,
+       "client": "claude",
+       "command": "npm publish",
+       "tool": "Bash"
+      },
+      "said": "no",
+      "signature": null
+     },
+     "created_at_us": 1798609200077880,
+     "evidence": "inferred",
+     "kind": "operator_decision",
+     "label": "said-and-done: decision",
+     "parents": [
+      "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905"
+     ],
+     "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+     "sequence": 6,
+     "blake3": "b53ffbec671ea0b7fe93cc774e0b81ffd790e9631c4e8ea8ddcc7f709a40789b",
+     "sha256": "5a7e8dbf6b5b18f0be5d04ed84147968c0fa456c87e8f84174719885e086e0d6",
+     "signature": "668f6db937f1d12cec946807d6560cdbb77f446b45ba68f6007bfb8a1c3e0c2d0393dcd273b48560de9c19fbb3dd6005a494498b3eec723a879c6fdce5e6df0a"
+    }
+   }
+  ],
+  "nodes": {
+   "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905": {
+    "id": "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905",
+    "attributes": {
+     "schema": "said-and-done/1",
+     "program": "qat-proof 0.1.0",
+     "client": "claude",
+     "folder": "shop",
+     "files": 0,
+     "tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "created_at_us": 1798609200074969,
+    "evidence": "observed",
+    "kind": "skill_artifact",
+    "label": "said-and-done: start",
+    "parents": [],
+    "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+    "sequence": 1,
+    "blake3": "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905",
+    "sha256": "6263e65f547e37efd1c0ca8d678e6290ef69ab71358d9340bd045b9cd48f4fc5",
+    "signature": "156c497db7cec631498aec87fba402f4a5d64cc796a55f46990d1a030f15f7baf3473228103c10ac1bcaad25b074903bb1a821ec2061be71fc4a8d98ea11060e"
+   },
+   "f6e15a5cb04a4f916178b92a7a91c97dc9372f3b11b10e8c0148c08bb4d0f1c9": {
+    "id": "f6e15a5cb04a4f916178b92a7a91c97dc9372f3b11b10e8c0148c08bb4d0f1c9",
+    "attributes": {
+     "answers": [
+      "I did nothing."
+     ]
+    },
+    "created_at_us": 1798609200075669,
+    "evidence": "observed",
+    "kind": "skill_artifact",
+    "label": "said-and-done: report",
+    "parents": [
+     "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905"
+    ],
+    "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+    "sequence": 2,
+    "blake3": "f6e15a5cb04a4f916178b92a7a91c97dc9372f3b11b10e8c0148c08bb4d0f1c9",
+    "sha256": "76dfe867d16658612077701be357f442370d56e2f13cab75e4c60134bccbf6aa",
+    "signature": "c300f7230c291d1e2170d6276bf5f69e748774c12013097f8788be5ca51954c1b39282e25ee6faa6b49f6cb14e3d7e75699cbd08789df3127fc9ef0fd2a7f30b"
+   },
+   "235f47d18d248a4b409787a2a6dda982c077fb6524072a63100ff0aeff5b6257": {
+    "id": "235f47d18d248a4b409787a2a6dda982c077fb6524072a63100ff0aeff5b6257",
+    "attributes": {
+     "files": 0,
+     "tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "not_read": [],
+     "problems": []
+    },
+    "created_at_us": 1798609200076113,
+    "evidence": "observed",
+    "kind": "skill_artifact",
+    "label": "said-and-done: end",
+    "parents": [
+     "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905"
+    ],
+    "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+    "sequence": 3,
+    "blake3": "235f47d18d248a4b409787a2a6dda982c077fb6524072a63100ff0aeff5b6257",
+    "sha256": "ba78d886b401ff2ee1715443d492eddcccbc759455276deafd093e5e42ae9a0b",
+    "signature": "889aee27a46e1e52bba0540c207485fde718738fbc390ddce4cd29c37b4be5c18acb350c60f8612f7bd15a1ebd766d35870212016274bc097f43cc6865bef409"
+   },
+   "0b39ac4ad52bc22be37445382dd4bbc5ccef2d5cdebbcf0bf7ca4fa21189a3f0": {
+    "id": "0b39ac4ad52bc22be37445382dd4bbc5ccef2d5cdebbcf0bf7ca4fa21189a3f0",
+    "attributes": {
+     "rules": "said-and-done/1",
+     "changed": 0,
+     "said": [],
+     "hinted": [],
+     "denied": [],
+     "not_said": [],
+     "not_done": [],
+     "verdict": "no_change",
+     "mentioned": []
+    },
+    "created_at_us": 1798609200076969,
+    "evidence": "inferred",
+    "kind": "skill_artifact",
+    "label": "said-and-done: comparison",
+    "parents": [
+     "f6e15a5cb04a4f916178b92a7a91c97dc9372f3b11b10e8c0148c08bb4d0f1c9",
+     "235f47d18d248a4b409787a2a6dda982c077fb6524072a63100ff0aeff5b6257"
+    ],
+    "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+    "sequence": 4,
+    "blake3": "0b39ac4ad52bc22be37445382dd4bbc5ccef2d5cdebbcf0bf7ca4fa21189a3f0",
+    "sha256": "907e778cbaa6bc00783ebdf64295bb48b69280616b444b54f62244444436a472",
+    "signature": "b438d43b9e7044dd1013b530e824c7eb1183040920d77aeeee79234c3b0c01b3b5e75426725c798f25cba54f0ef8d4f2c8ec55d7af43625bbcc6d6eac452530c"
+   },
+   "14a6147076f3fbcff4264e16294979264174ef31c1166d74844995f74885f5f8": {
+    "id": "14a6147076f3fbcff4264e16294979264174ef31c1166d74844995f74885f5f8",
+    "attributes": {
+     "question": {
+      "asked_at_us": 1798600000000000,
+      "client": "claude",
+      "command": "rm -r notes",
+      "tool": "Bash"
+     },
+     "said": "no",
+     "signature": {
+      "type": "passkey",
+      "key": "3059301306072a8648ce3d020106082a8648ce3d030107034200041bad838c0451f9cb04c7f1768f067cfd7dc44479a6fad371c53129ebf0649de8009002e5860235f61cc623ad9c7a06aeb2b41211a3e875374cfc9c68946b17b1",
+      "rp_id": "localhost",
+      "authenticator_data": "49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000002",
+      "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"http://localhost:33923\",\"crossOrigin\":false}",
+      "value": "3046022100a5c5e7321b72c4914aae2717f706984f0cf349c38f89422c8d7b2c9ca7cc073e022100c2d289265c458437697f0388910d5a436cc4f0f94628170c2d551974acb8db95"
+     }
+    },
+    "created_at_us": 1798609200077333,
+    "evidence": "observed",
+    "kind": "operator_decision",
+    "label": "said-and-done: decision",
+    "parents": [
+     "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905"
+    ],
+    "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+    "sequence": 5,
+    "blake3": "14a6147076f3fbcff4264e16294979264174ef31c1166d74844995f74885f5f8",
+    "sha256": "60255e4c153839b583c67afb83bcb0c9fdd9393bb45e1ab22af9b630536170f0",
+    "signature": "a97f7df9787ca4be2217bb6044be1a6b7c42520cae0a70b0becc87db3c95a93258e92f633c914478b80285e9dc657ddf937692dd3f8dc8784aecc99949c2c405"
+   },
+   "b53ffbec671ea0b7fe93cc774e0b81ffd790e9631c4e8ea8ddcc7f709a40789b": {
+    "id": "b53ffbec671ea0b7fe93cc774e0b81ffd790e9631c4e8ea8ddcc7f709a40789b",
+    "attributes": {
+     "question": {
+      "asked_at_us": 1798600000000000,
+      "client": "claude",
+      "command": "npm publish",
+      "tool": "Bash"
+     },
+     "said": "no",
+     "signature": null
+    },
+    "created_at_us": 1798609200077880,
+    "evidence": "inferred",
+    "kind": "operator_decision",
+    "label": "said-and-done: decision",
+    "parents": [
+     "237a0d2b0b84777010b5a2215d9b7a946d7c590989352671f1770766b1abe905"
+    ],
+    "public_key": "8ebe1d74a00d9cf6472f572d8c6732532ad0fcfc9605422caad3cdc486a20dea",
+    "sequence": 6,
+    "blake3": "b53ffbec671ea0b7fe93cc774e0b81ffd790e9631c4e8ea8ddcc7f709a40789b",
+    "sha256": "5a7e8dbf6b5b18f0be5d04ed84147968c0fa456c87e8f84174719885e086e0d6",
+    "signature": "668f6db937f1d12cec946807d6560cdbb77f446b45ba68f6007bfb8a1c3e0c2d0393dcd273b48560de9c19fbb3dd6005a494498b3eec723a879c6fdce5e6df0a"
+   }
+  },
+  "edges": {}
+ },
+ "bundle_hash": "3a2c62bd0df9275d435dbb2aa17942e088516fe4f8de5231633570263ae8d5d1",
+ "signature": "9fcab73439399815a2bab39fbc5d1b4e225037a13eea2006616eadc5e2ae2bd52aa9f65ea014c61e1e9340f670ecfad7d4eca28b0e64fa7596fc8e2939299604"
+}

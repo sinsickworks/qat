@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from qat_proof import verify
 from qat_proof.person import challenge_of, in_words, who_said
 
 SHARED = json.loads((Path(__file__).parents[2] / "vectors" / "answers.json").read_text("utf-8"))["cases"]
@@ -22,6 +23,18 @@ def test_every_letter_of_a_real_signature_counts():
             other = text[:at] + ("1" if text[at] == "0" else "0") + text[at + 1 :]
             changed = {**answer, "signature": {**answer["signature"], part: other}}
             assert who_said(changed, people)["by"] is None, f"{part} at {at}"
+
+
+def test_a_record_says_for_each_answer_who_gave_it():
+    folder = Path(__file__).parents[2] / "vectors"
+    record, person = (folder / "decided.qat-proof").read_text("utf-8"), json.loads((folder / "decided.person.json").read_text("utf-8"))
+    found = verify(record, people=[person])
+    assert found["ok"], found["issues"]
+    assert found["decisions"] == [
+        {"command": "rm -r notes", "said": "no", "by": "Sara", "why": None},
+        {"command": "npm publish", "said": "no", "by": None, "why": "no human signature"},
+    ]
+    assert verify(record)["decisions"][0]["by"] is None
 
 
 def test_words():

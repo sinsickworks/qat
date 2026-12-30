@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import __version__
 from .record import passing_key
+from .person import in_words
 from .session import Result, judge, parts_of, to_record, verify, watch
 from .show import contradictions, headline, table
 from .snapshot import snapshot
@@ -163,7 +164,8 @@ def _print(result: Result, stream) -> None:
 
 
 def check(args: argparse.Namespace) -> int:
-    found = verify(Path(args.file).read_text("utf-8"), args.key)
+    people = [json.loads(Path(args.person).read_text("utf-8"))] if args.person else []
+    found = verify(Path(args.file).read_text("utf-8"), args.key, people)
     if args.json:
         print(json.dumps(found, indent=2))
         return 0 if found["ok"] else 1
@@ -181,6 +183,8 @@ def check(args: argparse.Namespace) -> int:
     say("signed", f"{found['entries']} entries. Nothing was changed after signing.")
     if found["recomputed"]:
         say("compared", "Again, from the record itself. Same answer.")
+    for one in found["decisions"]:
+        say("asked", f"{one['command'][:60]}  {in_words(one)}")
     if found["pinned"]:
         say("key", "The one you expected.")
     else:
@@ -229,6 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     one = words.add_parser("verify", help="check a record, offline")
     one.add_argument("file")
     one.add_argument("--key", help="the public key you expect")
+    one.add_argument("--person", metavar="FILE", help="whose signature counts as an answer of a person: name, key and rp_id as JSON")
     one.add_argument("--json", action="store_true")
     two = words.add_parser("show", help="read a record")
     two.add_argument("file")

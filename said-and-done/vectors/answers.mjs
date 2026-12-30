@@ -1,6 +1,6 @@
-// node vectors/answers.mjs > vectors/answers.json
+// node vectors/answers.mjs
 //
-// Makes the shared cases of whoSaid(). The first signature comes from a real
+// Makes answers.json, the shared cases of whoSaid(), and decided.qat-proof, a record with answers. The first signature comes from a real
 // Chrome with a virtual passkey device (clients/touch.mjs). The others are made
 // here with keys that exist only while this program runs: each breaks one rule.
 
@@ -10,7 +10,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { askPerson, me } from '../js/lib/ask.mjs';
+import { passingKey } from '../js/lib/keys.mjs';
 import { challengeOf } from '../js/lib/person.mjs';
+import { judge, toRecord } from '../js/lib/session.mjs';
+
+const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest();
 const site = 'answers.example';
@@ -70,4 +74,12 @@ const cases = [
   one('made while the key was made', 'no', sara.sign('no', { type: 'webauthn.create' }), none('it was not made for an answer')),
   one('not readable', 'no', { ...sara.sign('no'), client_data: 'no' }, none('it cannot be read')),
 ];
-process.stdout.write(`${JSON.stringify({ rules: 'qat-answer/1', cases }, null, 1)}\n`);
+fs.writeFileSync(here('answers.json'), `${JSON.stringify({ rules: 'qat-answer/1', cases }, null, 1)}\n`);
+
+// A record with two answers in it: the signed one from Chrome, and one that only a log claims.
+const nothing = { root: '/shop', files: new Map(), unread: new Map(), problems: [], git: null };
+const claimed = { question: { ...question, command: 'npm publish' }, said: 'no', signature: null };
+const session = { before: nothing, after: nothing, report: 'I did nothing.', client: 'claude', decisions: [real, claimed] };
+const result = judge({ before: nothing, after: nothing, report: session.report });
+fs.writeFileSync(here('decided.qat-proof'), `${JSON.stringify(toRecord(session, result, passingKey()), null, 1)}\n`);
+fs.writeFileSync(here('decided.person.json'), `${JSON.stringify(me(), null, 1)}\n`);

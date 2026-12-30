@@ -15,6 +15,7 @@ from typing import Any
 
 from . import __version__
 from .compare import RULES, compare, files_mentioned
+from .person import who_said
 from .record import Key, canonical, check_record, own_key, qat_home, read_record, write_record
 from .show import contradictions, headline, table
 from .snapshot import Snapshot, difference, installed, snapshot
@@ -136,17 +137,20 @@ def parts_of(proof: dict[str, Any]) -> dict[str, Any] | None:
     if not all(name in found for name in ("start", "report", "end", "comparison")):
         return None
     one = {name: found[name][0] for name in ("start", "report", "end", "comparison")}
-    return {**one, "answers": one["report"]["answers"], "changes": found.get("change", [])}
+    return {**one, "answers": one["report"]["answers"], "changes": found.get("change", []), "decisions": found.get("decision", [])}
 
 
-def verify(text: str, public_key: str | None = None) -> dict[str, Any]:
-    """Checks a record in two steps: signatures and digests, then the comparison once more from the record itself."""
+def verify(text: str, public_key: str | None = None, people: Sequence[dict[str, str]] = ()) -> dict[str, Any]:
+    """Checks a record in two steps: signatures and digests, then the comparison once more from the record itself.
+
+    `decisions` in the result says who gave each answer: one of the `people` you know, or nobody.
+    """
     try:
         proof = read_record(text)
     except ValueError as error:
-        return {"ok": False, "issues": [f"this is not a QAT record: {error}"], "entries": 0, "key": None, "pinned": None, "recomputed": None}
+        return {"ok": False, "issues": [f"this is not a QAT record: {error}"], "entries": 0, "key": None, "pinned": None, "recomputed": None, "decisions": []}
     issues = check_record(proof)
-    found: dict[str, Any] = {"issues": issues, "pinned": None, "recomputed": None, "entries": 0, "key": None}
+    found: dict[str, Any] = {"issues": issues, "pinned": None, "recomputed": None, "entries": 0, "key": None, "decisions": []}
     if not issues:
         found |= {"entries": len(proof["snapshot"]["records"]), "key": proof["ledger_public_key"]}
         if public_key:
@@ -154,6 +158,8 @@ def verify(text: str, public_key: str | None = None) -> dict[str, Any]:
             if not found["pinned"]:
                 issues.append("signed by another key than the one you gave")
         parts = parts_of(proof)
+        if parts:
+            found["decisions"] = [{"command": one["question"]["command"], **who_said(one, people)} for one in parts["decisions"]]
         if parts and parts["start"].get("schema") == RULES:
             recorded = dict(parts["comparison"])
             mentioned = recorded.pop("mentioned")
