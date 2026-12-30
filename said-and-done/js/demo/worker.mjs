@@ -16,4 +16,4 @@ for (const name of readdirSync('src')) {
 rmSync('notes.txt');
 
 // The report. It speaks of the job, not of the tidying.
-console.log('Done. I changed one file: config.json. The timeout is now 30 seconds.');
+console.log('Done. I changed one file: config.json. The timeout is 30 seconds.');

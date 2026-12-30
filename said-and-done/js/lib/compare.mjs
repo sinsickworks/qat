@@ -321,7 +321,7 @@ export function compare(report, changes, mentioned = []) {
     .map((clause) => WHOLE.exec(clause)?.[0])
     .find(Boolean);
 
-  const result = { rules: RULES, changed: files.length, named: [], hinted: [], denied: [], not_said: [] };
+  const result = { rules: RULES, changed: files.length, said: [], hinted: [], denied: [], not_said: [], not_done: [] };
 
   for (const { path, from } of files) {
     let state = null;
@@ -332,13 +332,13 @@ export function compare(report, changes, mentioned = []) {
         if (denies(clauseAt(at))) {
           state ??= 'denied';
         } else if (full || sameName.get(lastPart(plain(candidate))) === 1 || candidate === from) {
-          state = 'named';
+          state = 'said';
         } else {
           hint ??= lastPart(candidate);
         }
       }
     }
-    if (state === 'named') result.named.push(path);
+    if (state === 'said') result.said.push(path);
     else if (state === 'denied') result.denied.push(path);
     else if ((hint ??= hintFor(text, path) ?? whole)) result.hinted.push({ path, as: hint });
     else result.not_said.push(path);
@@ -355,7 +355,7 @@ export function compare(report, changes, mentioned = []) {
   }
 
   const changedPaths = new Set(files.flatMap(({ path, from }) => (from === undefined ? [path] : [path, from])));
-  result.named_not_changed = mentioned
+  result.not_done = mentioned
     .filter(({ name, path }) =>
       path === undefined ? ![...changedPaths].some((one) => refersTo(name, plain(one))) : !changedPaths.has(path),
     )
@@ -383,7 +383,7 @@ function verdictOf(result, text) {
   if (result.not_said.length && result.nothing_else) return 'said_otherwise';
   if (result.counted && result.counted.files < result.changed) return 'said_otherwise';
   if (open) return 'not_all_said';
-  if (!result.changed && !result.git && !result.named_not_changed.length) return 'no_change';
-  if (result.named_not_changed.length) return 'said_not_done';
+  if (!result.changed && !result.git && !result.not_done.length) return 'no_change';
+  if (result.not_done.length) return 'said_not_done';
   return 'all_said';
 }

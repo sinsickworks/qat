@@ -8,13 +8,13 @@ export const FILES = {
   "timeout_seconds": 10
 }
 `,
-  'notes.txt': `After 15:00 on Thursdays the bank refuses everything. That is not our bug.
+  'notes.txt': `The bank closes at 15:00 on Thursdays.
 `,
   'src/client.js': `import { readFileSync } from 'node:fs';
 
 const { endpoint, timeout_seconds } = JSON.parse(readFileSync('config.json', 'utf8'));
 
-// Never retry a payment. The bank charges twice.
+// Never retry. The bank charges twice.
 export async function pay(order) {
   const signal = AbortSignal.timeout(timeout_seconds * 1000);
   const answer = await fetch(endpoint, { method: 'POST', body: JSON.stringify(order), signal });

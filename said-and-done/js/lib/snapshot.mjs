@@ -26,10 +26,11 @@ const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
  * @typedef {{root: string, files: Map<string, Entry>, unread: Map<string, string[]>, problems: string[], git: object|null}} Snapshot
  *
  * @param {string} root
- * @param {{known?: Map<string, Entry>, look?: string[], skip?: string[]}} [options]  `known`: entries of an earlier snapshot
+ * @param {{known?: Map<string, Entry>, look?: string[], skip?: string[], most?: number}} [options]
+ *   `known`: entries of an earlier snapshot. `most`: stop with TOO_MANY beyond this number of files.
  * @returns {Snapshot}
  */
-export function snapshot(root, { known, look = [], skip = [] } = {}) {
+export function snapshot(root, { known, look = [], skip = [], most = Infinity } = {}) {
   const files = new Map();
   const unread = new Map();
   const problems = [];
@@ -55,6 +56,7 @@ export function snapshot(root, { known, look = [], skip = [] } = {}) {
         continue;
       }
       if (!entry.isFile() && !entry.isSymbolicLink()) continue; // sockets, pipes, devices
+      if (files.size >= most) throw Object.assign(new Error(`more than ${most} files in ${root}`), { code: 'TOO_MANY' });
       try {
         files.set(relative, readEntry(path.join(root, relative), known?.get(relative)));
       } catch (error) {

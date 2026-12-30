@@ -1,6 +1,6 @@
 // Not a unit test. Serves the packed package on this computer and runs the one
 // line twice with an empty npm cache: what a stranger sees, and how long it takes.
-//   node test/as-a-stranger.mjs <path to the .tgz>
+//   node scripts/as-a-stranger.mjs <path to the .tgz>
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';

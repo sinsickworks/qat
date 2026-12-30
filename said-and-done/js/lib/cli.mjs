@@ -1,4 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { demo } from './demo.mjs';
+import { hook } from './hook.mjs';
+import { page } from './page.mjs';
 import { contradictions, headline, inks, quote, table, wrap } from './show.mjs';
 import { print, readRecord, run } from './run.mjs';
 import { VERSION, partsOf, verify } from './session.mjs';
@@ -9,7 +13,7 @@ const HELP = `
     npx qat-proof                          ten seconds, no agent needed
     npx qat-proof -- <command>             run an agent here, then compare
     npx qat-proof verify <file>            check a record, offline
-    npx qat-proof show <file>              read a record
+    npx qat-proof show <file>              read a record, with --html <file> as a page
 
   With --
     --strict          exit with 3 when a change was not said
@@ -66,6 +70,8 @@ export async function main(args) {
       return check(words[1], flags);
     case 'show':
       return show(words[1], flags);
+    case 'hook':
+      return answerHook(words[1], flags);
     default:
       throw new Error(`unknown word: ${words[0]}. Try: npx qat-proof --help`);
   }
@@ -96,6 +102,18 @@ function check(file, flags) {
   return 0;
 }
 
+/** Reads one JSON object, gives one back. A mistake of ours must not stop the agent: it goes to standard error, with code 0. */
+function answerHook(client, flags) {
+  let answer = {};
+  try {
+    answer = hook(client, JSON.parse(fs.readFileSync(0, 'utf8')), flags);
+  } catch (error) {
+    process.stderr.write(`qat-proof: ${error.message}\n`);
+  }
+  process.stdout.write(JSON.stringify(answer));
+  return 0;
+}
+
 function show(file, flags) {
   if (!file) throw new Error('which file? npx qat-proof show <file>');
   const text = readRecord(file);
@@ -103,6 +121,11 @@ function show(file, flags) {
   if (!checked.ok) {
     check(file, flags);
     return 1;
+  }
+  if (flags.html) {
+    fs.writeFileSync(flags.html, page(text));
+    process.stdout.write(`${path.resolve(flags.html)}\n`);
+    return 0;
   }
   const parts = partsOf(JSON.parse(text));
   if (!parts) throw new Error('this is a valid QAT record of another kind. Open it at https://yousofalali.github.io/qat/verify-receipt.html');

@@ -17,7 +17,7 @@ npx qat-proof -- claude -p "Fix the typo in README.md"
 ```
   QAT       3 files changed. 1 not said.
 
-  named     README.md          changed, 41 lines
+  said      README.md          changed, 41 lines
   hinted    package.json       changed, 28 lines  only as “dependencies”
   not said  package-lock.json  changed, 812 → 930 lines
 ```
@@ -41,7 +41,7 @@ No account, no network, no dependency, no telemetry.
 - It sees files and Git. It does not see messages, payments or calls to other computers.
 - It sees what changed while the agent worked. If you edit a file in the same minutes, your change is in the list too.
 - It does not look into `node_modules` and [similar folders](https://github.com/Yousofalali/qat/blob/main/said-and-done/js/lib/snapshot.mjs). It tells you what was added there.
-- A signature shows that a record was not changed afterwards. It does not show that the computer it was made on was honest.
+- A signature shows that a record was not changed afterward. It does not show that the computer it was made on was honest.
 - It has not been audited.
 
 Apache-2.0. Part of [QAT](https://github.com/Yousofalali/qat), made in Aqaba, Jordan.

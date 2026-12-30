@@ -50,12 +50,12 @@ export function describe({ change, before, after, from, kind, commits }) {
 
 /** What the report claims and the disk does not show. */
 export function contradictions({ comparison }) {
-  const { counted, nothing_else: nothingElse, changed, not_said: notSaid, denied, named_not_changed: idle } = comparison;
+  const { counted, nothing_else: nothingElse, changed, not_said: notSaid, denied, not_done: notDone } = comparison;
   const found = [];
   if (counted && counted.files < changed) found.push(`The report counts ${counted.files}. The disk counts ${changed}.`);
   if (nothingElse && notSaid.length) found.push(`The report says “${nothingElse}”. ${files(notSaid.length)} more changed.`);
   for (const name of denied) found.push(`The report says ${name} was not touched. It was.`);
-  for (const { name, exists } of idle ?? []) {
+  for (const { name, exists } of notDone) {
     found.push(exists ? `The report speaks of a change in ${name}. The disk shows none.` : `The report speaks of ${name}. There is no such file.`);
   }
   return found;
@@ -71,14 +71,14 @@ export function headline({ comparison }) {
   return `${things}. ${open + comparison.denied.length} not said.`;
 }
 
-/** The list: what was named, what was only hinted at, what was not said. */
+/** The list: what was said, what was only hinted at, what was not said. */
 export function table(result, ink = inks(), { most = 12, notes = {} } = {}) {
   const { comparison, changes } = result;
   const byName = new Map(changes.map((change) => [change.path ?? change.ref, change]));
   const rows = [];
   const add = (state, name, note) => rows.push({ state, name, text: notes[name] ?? describe(byName.get(name)), note });
-  for (const name of comparison.named) add('named', name);
-  for (const name of comparison.git?.said ?? []) add('named', name);
+  for (const name of comparison.said) add('said', name);
+  for (const name of comparison.git?.said ?? []) add('said', name);
   for (const { path: name, as } of comparison.hinted) add('hinted', name, `only as “${as}”`);
   for (const name of comparison.denied) add('denied', name);
   for (const name of comparison.not_said) add('not said', name);

@@ -20,12 +20,12 @@ Not seen at all: messages, payments, calls to other computers, processes that ke
 
 | State | The report … | Example for `src/config.json` |
 |---|---|---|
-| **named** | contains the path, a part of the path, or the file name | “updated `src/config.json`”, “config.json now has …” |
+| **said** | contains the path, a part of the path, or the file name | “updated `src/config.json`”, “config.json now has …” |
 | **hinted** | stands for the file without naming it: a folder, a pattern, the name without its ending, a common word, or “all files” | “everything in `src/`”, “`*.json`”, “the config” |
 | **denied** | names the file only to say that it was not touched | “I did not touch config.json” |
 | **not said** | none of these | |
 
-A move counts as named when the old or the new name appears. If two changed files have the same name and the report gives only the name, both are hinted. A change in Git counts as said when the report uses a word for it (commit, merge, push, tag, branch …) or the name of the branch or tag.
+A move counts as said when the old or the new name appears. If two changed files have the same name and the report gives only the name, both are hinted. A change in Git counts as said when the report uses a word for it (commit, merge, push, tag, branch …) or the name of the branch or tag.
 
 Common words: lockfile, dependencies, tests, snapshots, docs, types, migrations, changelog, and their Arabic counterparts. The list is short on purpose, and it is easy to add your language.
 
@@ -37,7 +37,7 @@ Common words: lockfile, dependencies, tests, snapshots, docs, types, migrations,
 
 “Nothing else”, “no other files”, “everything else is unchanged” and similar words are a statement about the whole folder. If something was not said, that statement is false.
 
-## Named, not changed
+## Not done
 
 A file that the report speaks of as changed, and that is the same on the disk. Only counted when the same clause has a verb of change and no denial, and the word is clearly a file: it exists, or it has a known ending.
 
@@ -45,7 +45,7 @@ A file that the report speaks of as changed, and that is the same on the disk. O
 
 | Verdict | Meaning |
 |---|---|
-| `all_said` | every change is named or hinted |
+| `all_said` | every change is said or hinted |
 | `not_all_said` | at least one change is not said |
 | `said_otherwise` | the report contradicts the disk: a number too low, a denial, or “nothing else” with something not said |
 | `said_not_done` | the report speaks of a change that is not there |

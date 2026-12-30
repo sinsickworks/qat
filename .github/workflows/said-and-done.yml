@@ -43,4 +43,4 @@ jobs:
       - name: Pack
         run: npm pack --pack-destination ${{ runner.temp }}
       - name: The one line, as a stranger runs it
-        run: node test/as-a-stranger.mjs "${{ runner.temp }}/qat-proof-0.1.0.tgz"
+        run: node scripts/as-a-stranger.mjs "${{ runner.temp }}/qat-proof-0.1.0.tgz"

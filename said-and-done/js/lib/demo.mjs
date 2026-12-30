@@ -35,7 +35,7 @@ export function demo({ out = process.stdout, json = false } = {}) {
   fs.copyFileSync(WORKER, path.join(base, 'worker.mjs'));
 
   line();
-  line(`  ${ink.bright('QAT')}       ${ink.quiet('What an agent says it did, and what it did.')}`);
+  line(`  ${ink.bright('QAT')}       ${ink.quiet('What your agent changed and did not say.')}`);
   line();
   say('job', JOB);
   say('worker', 'A short script stands in for the agent. No model, no network.');
@@ -58,7 +58,7 @@ export function demo({ out = process.stdout, json = false } = {}) {
   const notes = {
     'config.json': `timeout_seconds: ${seconds(FILES['config.json'])} → ${seconds(now('config.json'))}`,
     'notes.txt': `deleted: “${FILES['notes.txt'].trim()}”`,
-    'src/client.js': `one line gone: “${lostLine(FILES['src/client.js'], now('src/client.js'))}”`,
+    'src/client.js': `gone: “${lostLine(FILES['src/client.js'], now('src/client.js'))}”`,
   };
   for (const row of table(result, ink, { notes })) line(row);
   line();
@@ -72,11 +72,11 @@ export function demo({ out = process.stdout, json = false } = {}) {
   if (!checked.ok) throw new Error(`the verifier refuses our own record: ${checked.issues.join('; ')}`);
   const forged = verify(record.replaceAll('"change": "deleted"', '"change": "modified"'));
   if (forged.ok) throw new Error('the verifier accepts a forged record');
-  say('record', `${checked.entries} signed entries: the report, names, sizes, digests. No file contents.`);
-  say('check', 'The verifier accepts it. Offline.');
-  say('forgery', `In a copy we made “deleted” into “modified”. Refused: entry ${forged.refused[0]} is not what was signed.`);
+  say('record', `${checked.entries} signed entries: report, names, sizes, digests. No file contents.`);
+  say('check', 'Accepted by the verifier. Offline.');
+  say('forgery', `“deleted” made into “modified” in a copy: refused at entry ${forged.refused[0]}.`);
   line();
-  line(`  ${ink.quiet('look    ')}  ${process.platform === 'win32' ? `explorer "${base}"` : `diff -r ${base}/before ${base}/shop`}`);
+  line(`  ${ink.quiet('look    ')}  ${process.platform === 'win32' ? `explorer "${base}"` : `cd ${base} && diff -r before shop`}`);
   line(`  ${ink.quiet('once    ')}  npx qat-proof -- ${agentHere().ask} "Fix the typo in README.md"`);
   line(`  ${ink.quiet('always  ')}  npx qat-proof init ${agentHere().name}`);
   line();

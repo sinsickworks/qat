@@ -28,8 +28,7 @@ export function treeHash(snapshot) {
 }
 
 /**
- * @param {{before: import('./snapshot.mjs').Snapshot, after: import('./snapshot.mjs').Snapshot, report: string,
- *   job?: string, client: string, command?: string[]}} session
+ * @param {{before: import('./snapshot.mjs').Snapshot, after: import('./snapshot.mjs').Snapshot, report: string}} session
  */
 export function judge({ before, after, report }) {
   const changes = difference(before, after);
@@ -37,8 +36,14 @@ export function judge({ before, after, report }) {
   return { changes, mentioned, comparison: compare(report, changes, mentioned), installed: unreadDifference(before, after) };
 }
 
+/**
+ * @param {{before: object, after: object, report: string, answers?: string[], job?: string, client: string, command?: string[]}} session
+ *   `answers`: the messages that `report` is made of, joined with an empty line, when there was more than one
+ * @param {ReturnType<typeof judge>} result
+ * @param {{publicKey: string, sign: (digest: Buffer) => string}} key
+ */
 export function toRecord(session, { changes, mentioned, comparison, installed }, key) {
-  const { before, after, report, job, client, command } = session;
+  const { before, after, report, answers = report ? [report] : [], job, client, command } = session;
   const start = {
     schema: RULES,
     program: `qat-proof ${VERSION}`,
@@ -58,7 +63,7 @@ export function toRecord(session, { changes, mentioned, comparison, installed },
   return writeRecord(
     [
       { kind: 'skill_artifact', label: `${LABEL}start`, evidence: 'observed', attributes: start },
-      { kind: 'skill_artifact', label: `${LABEL}report`, evidence: 'observed', attributes: { text: report }, parents: [0] },
+      { kind: 'skill_artifact', label: `${LABEL}report`, evidence: 'observed', attributes: { answers }, parents: [0] },
       ...changes.map((change) => ({
         kind: 'patch',
         label: `${LABEL}change`,
@@ -88,7 +93,7 @@ export function partsOf(proof) {
   const [end] = all('end');
   const [comparison] = all('comparison');
   if (!start || !report || !end || !comparison) return null;
-  return { start, report: report.text, changes: all('change'), end, comparison };
+  return { start, answers: report.answers, report: report.answers.join('\n\n'), changes: all('change'), end, comparison };
 }
 
 /**

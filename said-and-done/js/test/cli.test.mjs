@@ -28,10 +28,12 @@ test('the ten seconds: one said, three done, a forgery refused', () => {
   assert.equal(code, 0);
   assert.match(out, /says {6}“Done\. I changed one file: config\.json\./);
   assert.match(out, /The disk says 3\./);
-  assert.match(out, /named {5}config\.json +timeout_seconds: 10 → 30/);
-  assert.match(out, /not said {2}notes\.txt +deleted/);
-  assert.match(out, /not said {2}src\/client\.js +one line gone: “\/\/ Never retry a payment/);
-  assert.match(out, /Refused: entry 4/);
+  assert.match(out, /  said {6}config\.json +timeout_seconds: 10 → 30/);
+  assert.match(out, /not said {2}notes\.txt +deleted: “The bank closes/);
+  assert.match(out, /not said {2}src\/client\.js +gone: “\/\/ Never retry\./);
+  assert.match(out, /refused at entry 4/);
+  const wide = out.split('\n').filter((line) => line.length > 80 && !/^ {2}look/.test(line));
+  assert.deepEqual(wide, [], 'fits a terminal of 80 columns');
   assert.equal(fs.existsSync(path.join(home, 'keys')), false, 'the demo leaves nothing in the home folder');
 });
 
@@ -54,7 +56,7 @@ test('runs a program, passes its words on, and signs with the key of this comput
   assert.equal(code, 0);
   assert.equal(out, 'I updated a.txt.\n', 'standard output is the output of the program, nothing else');
   assert.match(err, /2 files changed\. 1 not said\./);
-  assert.match(err, /named {5}a\.txt/);
+  assert.match(err, /  said {6}a\.txt/);
   assert.match(err, /not said {2}b\.txt +new, 1 line/);
   const key = JSON.parse(fs.readFileSync(path.join(home, 'keys', 'ledger.ed25519'), 'utf8')).public_key;
   assert.equal(qat(['verify', record, '--key', key]).code, 0);
@@ -79,7 +81,7 @@ test('a record whose comparison was made up is refused, even with a good signatu
   const proof = JSON.parse(fs.readFileSync(record, 'utf8'));
   const nodes = proof.snapshot.records.map(({ node }) => node);
   const last = nodes.at(-1);
-  last.attributes = { ...last.attributes, not_said: [], named: [...last.attributes.named, ...last.attributes.not_said], verdict: 'all_said' };
+  last.attributes = { ...last.attributes, not_said: [], said: [...last.attributes.said, ...last.attributes.not_said], verdict: 'all_said' };
   const entries = nodes.map(({ kind, label, evidence, attributes, parents }) => ({
     kind, label, evidence, attributes, parents: parents.map((id) => nodes.findIndex((node) => node.id === id)),
   }));
