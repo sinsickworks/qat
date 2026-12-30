@@ -398,6 +398,7 @@ class AdapterIntegrationTests(unittest.TestCase):
         self.assertEqual(reconciled["outcome"], "failed")
         self.assertEqual(reconciled["postcondition_result"], "unchanged")
         self.assertEqual(reconciled["label"], "reconciled_no_effect_unchanged")
+        self.assertIn("nothing is recorded under", reconciled["reason"])
         self.assertEqual(reconciled["status"], "failed")
         self.assertEqual(self.mock.post_count, 1)
         self.assertEqual(self.mock.effect_count, 0)
@@ -629,6 +630,7 @@ class AdapterIntegrationTests(unittest.TestCase):
         self.assertEqual(result["postcondition_result"], "indeterminate")
         self.assertEqual(result["label"], "effect_observed_unattributed")
         self.assertEqual(result["attribution"], "effect_observed_unattributed")
+        self.assertNotIn("nothing is recorded under", result["reason"])
         self.assertEqual(
             result["evidence"]["expected_anchor"], effect_a["causal_anchor"]
         )
@@ -657,7 +659,7 @@ class AdapterIntegrationTests(unittest.TestCase):
             transport=CrashBeforeSendTransport(inner),
             timeout=1.0,
         )
-        action_id, approval_id, _ = self.prepare_approved(
+        action_id, approval_id, snap = self.prepare_approved(
             adapter=writer_a, payload=payload_x
         )
 
@@ -714,6 +716,16 @@ class AdapterIntegrationTests(unittest.TestCase):
         self.assertIsNone(lookup_transport.lookups[-1]["effect"])
         self.assertFalse(result["evidence"]["lookup_found"])
         self.assertIsNone(result.get("effect"))
+        self.assertTrue(
+            result["reason"].startswith(
+                f"nothing is recorded under idempotency key "
+                f"{snap['idempotency_key']!r}"
+            ),
+            result["reason"],
+        )
+        self.assertEqual(
+            self.adapter.status(action_id)["result"]["reason"], result["reason"]
+        )
 
         # (b) Does the current version belong to A? No, it is B's version.
         current = self.mock.state_snapshot("fixture", "item-001")

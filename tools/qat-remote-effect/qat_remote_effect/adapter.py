@@ -284,9 +284,10 @@ class RemoteEffectAdapter:
                         "unknown",
                         "indeterminate",
                         "effect_observed_unattributed",
-                        "matching content is visible, but the surface idempotency "
-                        "lookup has no record tying it to this dispatch and no "
-                        "server-generated causal anchor from this action appears",
+                        f"nothing is recorded under idempotency key "
+                        f"{action['idempotency_key']!r}: matching content is "
+                        "visible, but no server-generated causal anchor "
+                        "from this action ties it to this dispatch",
                         needs_reconcile=False,
                         freshness_basis="provider_echo",
                         evidence=evidence,
@@ -297,9 +298,10 @@ class RemoteEffectAdapter:
                         "failed",
                         "unchanged",
                         "reconciled_no_effect_unchanged",
-                        "surface lookup has no effect committed for this "
-                        "idempotency key and a fresh independent read confirms "
-                        "the target is unchanged from pre-state",
+                        f"nothing is recorded under idempotency key "
+                        f"{action['idempotency_key']!r}, and a fresh "
+                        "independent read confirms the target is unchanged "
+                        "from pre-state",
                         needs_reconcile=False,
                         freshness_basis="provider_echo",
                         evidence=evidence,
@@ -309,9 +311,10 @@ class RemoteEffectAdapter:
                         "failed",
                         "divergent",
                         "reconciled_effect_divergent",
-                        "surface lookup has no effect for this idempotency key, "
-                        "but the observed target differs from pre-state and does "
-                        "not satisfy the expected content",
+                        f"nothing is recorded under idempotency key "
+                        f"{action['idempotency_key']!r}, but the observed "
+                        "target differs from pre-state and does not satisfy "
+                        "the expected content",
                         needs_reconcile=False,
                         freshness_basis="provider_echo",
                         evidence=evidence,
