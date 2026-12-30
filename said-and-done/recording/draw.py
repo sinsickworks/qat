@@ -6,7 +6,8 @@
 
 The words and their order come from the recording. The program needs a third of
 a second; a person needs longer to read. So the pauses are ours, and only they
-(PAUSE below, seconds before a line that starts with these words). It plays
+(PAUSE below, seconds before a line that starts with these words). What the
+agent said is there from the start; what the disk says comes after it. It plays
 three times and then stands still. Where motion is not wanted, it stands still
 from the beginning. The narrow drawing for phones breaks the same lines at 42
 columns and leaves out the last three, which are commands for later.
@@ -19,9 +20,8 @@ from html import escape
 
 NIGHT, IVORY, QUIET, EMBER, SPARK = "#0b0906", "#eae4d6", "#978f80", "#ff9e3d", "#fff1d6"
 CELL, LINE, PAD = 8.4, 20, 22
-TYPING = 0.055
-PAUSE = {"QAT": 0.3, "job": 0.35, "worker": 0.35, "says": 0.7, "The disk": 1.6, "said": 0.8, "not said": 0.55,
-         "record": 1.6, "check": 0.35, "forgery": 0.7, "look": 1.2, "once": 0.2, "always": 0.2}
+PAUSE = {"The disk": 1.6, "said": 0.7, "not said": 0.6, "record": 1.5, "check": 0.3, "forgery": 0.6, "look": 1.0,
+         "once": 0.2, "always": 0.2}
 REST = 6.0
 
 parser = argparse.ArgumentParser()
@@ -79,7 +79,7 @@ while lines and not lines[-1]:
     lines.pop()
 
 typed = header["command"]
-clock = 0.6 + len(typed) * TYPING + 0.5
+clock = 0.0
 times = []
 for runs in lines:
     words = " ".join(run[1] for run in runs)
@@ -99,7 +99,7 @@ style = [
     f"text{{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;fill:{IVORY};white-space:pre}}",
     f".q{{fill:{QUIET}}}.e{{fill:{EMBER}}}.b{{font-weight:700}}",
     "@media (prefers-reduced-motion:no-preference){",
-    f"g,.k,g .e{{animation:{total:.2f}s 3 both}}",
+    f".l,.l .e{{animation:{total:.2f}s 3 both}}",
 ]
 body = []
 
@@ -113,26 +113,23 @@ def span(column, word, colour, bold, y):
 
 y = PAD + 12
 body.append(f'<text class="q" x="{PAD}" y="{y}">$</text>')
-for index, letter in enumerate(typed):
-    if letter == " ":
-        continue
-    at = 0.6 + index * TYPING
-    style.append(f"@keyframes k{index}{{0%{{opacity:0;animation-timing-function:step-end}}{share(at)}{{opacity:1}}}}")
-    style.append(f".k{index}{{animation-name:k{index}}}")
-    body.append(f'<text class="k k{index} b" x="{PAD + (index + 2) * CELL:.1f}" y="{y}">{escape(letter)}</text>')
+body.append(span(2, typed, IVORY, True, y))
 
 groups = {}
 for number, (runs, at) in enumerate(zip(lines, times)):
     if runs:
         groups.setdefault(at, []).append((number, runs))
 for name, (at, members) in enumerate(groups.items()):
+    inner = "".join(span(*run, PAD + 12 + (number + 1) * LINE) for number, runs in members for run in runs)
+    if not at:
+        body.append(f"<g>{inner}</g>")
+        continue
     hot = any(run[2] == EMBER for _, runs in members for run in runs)
     style.append(f"@keyframes l{name}{{0%{{opacity:0;animation-timing-function:step-end}}{share(at)}{{opacity:1}}}}")
     style.append(f".l{name}{{animation-name:l{name}}}")
     if hot:  # What nobody mentioned does not fade in. It is struck, glows, and cools down.
         style.append(f"@keyframes h{name}{{0%,{share(at)}{{fill:{SPARK}}}{share(at + 0.9)},100%{{fill:{EMBER}}}}}.l{name} .e{{animation-name:h{name}}}")
-    inner = "".join(span(*run, PAD + 12 + (number + 1) * LINE) for number, runs in members for run in runs)
-    body.append(f'<g class="l{name}">{inner}</g>')
+    body.append(f'<g class="l l{name}">{inner}</g>')
 style.append("}")
 
 plain = " ".join(" ".join(run[1] for run in runs) for runs in lines if runs)

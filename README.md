@@ -37,7 +37,7 @@ The result is a signed `.qat-proof`: the report, names, sizes and digests, no fi
 
 | We say | Look here |
 |---|---|
-| It runs on three systems | [Checks on every commit](../../actions/workflows/said-and-done.yml) |
+| It runs on three systems | [Checks on every commit](https://github.com/Yousofalali/qat/actions/workflows/said-and-done.yml) |
 | It works inside Claude Code, Codex and Gemini CLI | [Tests with the real programs](said-and-done/clients), every week. Only the model is a script |
 | Two implementations agree | [The shared cases](said-and-done/vectors/cases.json), and thousands of random reports in every run |
 | It is quick | [Under a tenth of a second](said-and-done/COST.md) per question and per answer, for 1,000 files on Linux |
@@ -66,7 +66,7 @@ Release [v3.0.0](https://github.com/Yousofalali/qat/releases/tag/v3.0.0), a rese
 - **Start small.** [Ten first tasks](docs/first-tasks), each with the exact steps and the test that has to pass.
 - **Disagree with a rule.** One line in [`cases.json`](said-and-done/vectors/cases.json) with your report, the changes, and the answer you expect.
 - **Break it.** A forged record that verifies is the best thing you can send us: [SECURITY.md](SECURITY.md).
-- **Talk.** [What counts as an effect?](../../discussions)
+- **Talk.** [What counts as an effect?](https://github.com/Yousofalali/qat/discussions)
 
 [Roadmap with dates](ROADMAP.md) · [How to contribute](CONTRIBUTING.md) · [The format, and the state of the Internet-Draft](docs/specs) · [How to cite](CITATION.cff)
 
