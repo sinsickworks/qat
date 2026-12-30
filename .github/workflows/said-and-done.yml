@@ -85,8 +85,12 @@ jobs:
         shell: bash
 
   agents:
-    name: inside the real agent programs
-    runs-on: ubuntu-latest
+    name: inside the real agent programs, ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:
       run:
