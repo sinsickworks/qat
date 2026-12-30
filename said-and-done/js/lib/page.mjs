@@ -4,7 +4,7 @@
 
 import fs from 'node:fs';
 import { whoSaid } from './person.mjs';
-import { partsOf } from './session.mjs';
+import { decisionsOf, partsOf } from './session.mjs';
 import { contradictions, describe, files, leftOut, nameOf } from './show.mjs';
 
 const html = (text) =>
@@ -106,7 +106,8 @@ const CLIENTS = { demo: 'the ten seconds', mcp: 'over MCP', claude: 'Claude Code
 /** @param {string} record the text of a .qat-proof @param {import('./person.mjs').Person[]} [people] whose signature counts */
 export function page(record, people = []) {
   const proof = JSON.parse(record);
-  const { start, answers, changes, end, comparison, decisions } = partsOf(proof);
+  const { start, answers, changes, end, comparison } = partsOf(proof);
+  const decisions = decisionsOf(proof);
   const said = [...comparison.said, ...comparison.hinted.map(({ path }) => path)];
   const last = answers.at(-1) ?? '';
   const left = missing({ comparison, changes });

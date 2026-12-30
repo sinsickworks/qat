@@ -137,7 +137,13 @@ def parts_of(proof: dict[str, Any]) -> dict[str, Any] | None:
     if not all(name in found for name in ("start", "report", "end", "comparison")):
         return None
     one = {name: found[name][0] for name in ("start", "report", "end", "comparison")}
-    return {**one, "answers": one["report"]["answers"], "changes": found.get("change", []), "decisions": found.get("decision", [])}
+    return {**one, "answers": one["report"]["answers"], "changes": found.get("change", [])}
+
+
+def decisions_of(proof: dict[str, Any]) -> list[dict[str, Any]]:
+    """The questions to a person in a record and the answers, in their order. Any record can hold them."""
+    nodes = [record["node"] for record in proof["snapshot"]["records"] if record["record_type"] == "node"]
+    return [node["attributes"] for node in nodes if node["label"] == f"{_LABEL}decision"]
 
 
 def verify(text: str, public_key: str | None = None, people: Sequence[dict[str, str]] = ()) -> dict[str, Any]:
@@ -158,9 +164,8 @@ def verify(text: str, public_key: str | None = None, people: Sequence[dict[str, 
             found["pinned"] = public_key.strip().lower() == proof["ledger_public_key"]
             if not found["pinned"]:
                 issues.append("signed by another key than the one you gave")
+        found["decisions"] = [{"command": one["question"]["command"], **who_said(one, people)} for one in decisions_of(proof)]
         parts = parts_of(proof)
-        if parts:
-            found["decisions"] = [{"command": one["question"]["command"], **who_said(one, people)} for one in parts["decisions"]]
         if parts and parts["start"].get("schema") == RULES:
             recorded = dict(parts["comparison"])
             mentioned = recorded.pop("mentioned")

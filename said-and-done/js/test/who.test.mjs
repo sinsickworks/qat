@@ -48,6 +48,12 @@ test('an agent stopped a team, by the number the program gave it', () => {
   assert.equal(verdict(result), '2 of them were not you. An agent stopped its helper, and the log says it was you.');
 });
 
+test('the words name the stop, the mark beside them still says the user', () => {
+  const words = '[Tool call not completed: your task was stopped. The call may have run in part or in full.]';
+  const helper = [call(5, 't', 'Bash'), refused(20, 't', words)];
+  assert.deepEqual(by(read({ 'shop/lead.jsonl': [call(20, 's', 'TaskStop', { task_id: 'a1' })], 'shop/lead/subagents/agent-a1.jsonl': helper })), ['an agent']);
+});
+
 test('a person pressed escape: the log says so, and that is all it says', () => {
   const result = read({ 'shop/lead.jsonl': [call(5, 't', 'Bash'), refused(20, 't'), pressed(20)] });
   assert.deepEqual(by(result), ['a person, says the log']);
@@ -64,7 +70,7 @@ test('a stop at another time or for somebody else proves nothing', () => {
 
 test('somebody who only quotes the words did not refuse', () => {
   const quoted = { type: 'user', timestamp: time(9), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't', content: `A log: ${NO}` }] } };
-  const failed = refused(9, 't', `grep: ${NO}`);
+  const failed = { ...refused(9, 't', `grep: ${NO}`), toolUseResult: `Error: grep: ${NO}` };
   const result = read({ 'shop/lead.jsonl': [call(5, 't', 'Bash'), quoted, failed, '{"half a line: want to proceed'] });
   assert.equal(result.refused.length, 0);
   assert.equal(verdict(result), 'No refusal in your logs. So nothing was put in your mouth.');

@@ -105,8 +105,12 @@ export function partsOf(proof) {
   const [end] = all('end');
   const [comparison] = all('comparison');
   if (!start || !report || !end || !comparison) return null;
-  return { start, answers: report.answers, changes: all('change'), end, comparison, decisions: all('decision') };
+  return { start, answers: report.answers, changes: all('change'), end, comparison };
 }
+
+/** The questions to a person in a record and the answers, in their order. Any record can hold them. */
+export const decisionsOf = (proof) =>
+  (proof.snapshot?.records ?? []).filter(({ node }) => node?.label === `${LABEL}decision`).map(({ node }) => node.attributes);
 
 /**
  * Checks a record in three steps: the Rust verifier looks at signatures and
@@ -141,8 +145,9 @@ export function verify(text, publicKey, people = []) {
       result.issues.push('signed by another key than the one you gave');
     }
   }
-  const parts = partsOf(JSON.parse(text));
-  if (parts) result.decisions = parts.decisions.map((decision) => ({ command: decision.question.command, ...whoSaid(decision, people) }));
+  const proof = JSON.parse(text);
+  result.decisions = decisionsOf(proof).map((decision) => ({ command: decision.question.command, ...whoSaid(decision, people) }));
+  const parts = partsOf(proof);
   if (parts && parts.start.schema === RULES) {
     const { mentioned, ...recorded } = parts.comparison;
     result.recomputed = canonical(compare(parts.answers, parts.changes, mentioned)) === canonical(recorded);

@@ -5,6 +5,7 @@ import pytest
 
 from qat_proof import verify
 from qat_proof.person import challenge_of, in_words, who_said
+from qat_proof.record import passing_key, write_record
 
 SHARED = json.loads((Path(__file__).parents[2] / "vectors" / "answers.json").read_text("utf-8"))["cases"]
 
@@ -35,6 +36,13 @@ def test_a_record_says_for_each_answer_who_gave_it():
         {"command": "npm publish", "said": "no", "by": None, "why": "no human signature"},
     ]
     assert verify(record)["decisions"][0]["by"] is None
+
+
+def test_a_record_that_holds_nothing_but_answers_is_read_as_well():
+    answer, people = SHARED[0]["answer"], SHARED[0]["people"]
+    entry = {"kind": "operator_decision", "label": "said-and-done: decision", "evidence": "observed", "attributes": answer}
+    record = json.dumps(write_record([entry], passing_key()))
+    assert verify(record, people=people)["decisions"] == [{"command": "rm -r notes", "said": "no", "by": "Sara", "why": None}]
 
 
 def test_words():

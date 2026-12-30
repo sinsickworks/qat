@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import test from 'node:test';
+import { passingKey } from '../lib/keys.mjs';
 import { challengeOf, inWords, tally, whoSaid } from '../lib/person.mjs';
+import { writeRecord } from '../lib/record.mjs';
 import { verify } from '../lib/session.mjs';
 
 const shared = JSON.parse(fs.readFileSync(new URL('../../vectors/answers.json', import.meta.url), 'utf8'));
@@ -42,6 +44,12 @@ test('a record says for each answer who gave it', () => {
   ]);
   assert.equal(tally(seen([person]).decisions), 'A person was asked twice. Sara signed 1 of 2. 1 without a human signature.');
   assert.equal(seen([]).decisions[0].by, null, 'without the key of the person nobody is known');
+});
+
+test('a record that holds nothing but answers is read as well', () => {
+  const [{ answer, people }] = shared.cases;
+  const record = writeRecord([{ kind: 'operator_decision', label: 'said-and-done: decision', evidence: 'observed', attributes: answer, parents: [] }], passingKey());
+  assert.deepEqual(verify(JSON.stringify(record), undefined, people).decisions, [{ command: 'rm -r notes', said: 'no', by: 'Sara', why: null }]);
 });
 
 test('the words for a reader', () => {

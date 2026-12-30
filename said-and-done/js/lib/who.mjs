@@ -4,10 +4,12 @@
 //
 // Claude Code writes the same words when a person refuses a call and when one
 // agent stops another: "The user doesn't want to proceed with this tool use."
-// The log of the stopped agent does not show the difference. The log beside it
-// often does: the leading agent called TaskStop at that moment, with the number
-// of this helper or of its team. This reads both and counts. It only reads, it
-// sends nothing, and where neither log helps it says that nobody can tell.
+// Newer versions tell the stopped agent the truth for some tools, but the mark
+// on the same line still says "User rejected tool use". The log of the stopped
+// agent does not show the difference. The log beside it often does: the leading
+// agent called TaskStop at that moment, with the number of this helper or of
+// its team. This reads both and counts. It only reads, it sends nothing, and
+// where neither log helps it says that nobody can tell.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -18,6 +20,7 @@ import { verify } from './session.mjs';
 import { inks, wrap } from './show.mjs';
 
 const REFUSED = 'The user doesn\'t want to proceed with this tool use';
+const MARK = 'User rejected tool use';
 const INTERRUPTED = '[Request interrupted by user';
 /** A stop that is given inside a script is written down when the script ends. */
 const BEFORE = 15_000;
@@ -42,7 +45,7 @@ function* logs(folder) {
 const parts = (content) => (Array.isArray(content) ? content : [{ type: 'text', text: String(content ?? '') }]);
 const words = (content) => parts(content).map((part) => part.text ?? '').join('');
 
-const NEEDLES = ['want to proceed with this tool use', '"TaskStop"', 'async_launched', INTERRUPTED].map((text) => Buffer.from(text));
+const NEEDLES = ['want to proceed with this tool use', `"${MARK}"`, '"TaskStop"', 'async_launched', INTERRUPTED].map((text) => Buffer.from(text));
 const PIECE = 8 * 1024 * 1024;
 
 /**
@@ -95,7 +98,7 @@ function read(file, found) {
     if (status === 'async_launched' && taskId) found.runs.push({ at, task: taskId, names: [runId, agentId].filter(Boolean) });
     for (const part of parts(entry.message?.content)) {
       if (part.type === 'tool_use' && part.name === 'TaskStop' && part.input?.task_id) found.stops.push({ at, task: String(part.input.task_id) });
-      else if (part.type === 'tool_result' && part.is_error && words(part.content).startsWith(REFUSED)) refused.push({ at, call: part.tool_use_id, tool: null, file, lead, helper, names });
+      else if (part.type === 'tool_result' && part.is_error && (entry.toolUseResult === MARK || words(part.content).startsWith(REFUSED))) refused.push({ at, call: part.tool_use_id, tool: null, file, lead, helper, names });
       else if (part.type === 'text' && entry.type === 'user' && part.text?.startsWith(INTERRUPTED)) found.interrupted.push({ at, file });
     }
   }
