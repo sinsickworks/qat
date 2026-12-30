@@ -38,7 +38,7 @@ test('Claude Code shows after the answer what was left out', async () => {
   assert.deepEqual(more, [], 'one session, one record');
   assert.equal((await place.qat('verify', record)).code, 0);
   assert.deepEqual(comparisonOf(record).not_said, ['notes.txt', 'src/client.js']);
-  assert.match(fs.readFileSync(record.replace('.qat-proof', '.html'), 'utf8'), /It also deleted <code>notes\.txt<\/code> and changed/);
+  assert.match(fs.readFileSync(record.replace('.qat-proof', '.html'), 'utf8'), /It also deleted <u>notes\.txt<\/u> and changed <u>src\/client\.js<\/u>\./);
 });
 
 test('with --ask, Claude Code goes back and completes its report', async () => {

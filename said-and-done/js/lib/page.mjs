@@ -1,6 +1,8 @@
 // One page for one record: the report as the agent wrote it, and then, in
 // another colour, the sentence it left out. One file, no script, nothing is loaded.
+// The letters of the report are Newsreader (SIL Open Font License, see report-font.LICENSE.txt).
 
+import fs from 'node:fs';
 import { partsOf } from './session.mjs';
 import { contradictions, describe, files, leftOut, nameOf } from './show.mjs';
 
@@ -18,7 +20,7 @@ function list(items, most = 6) {
 export function missing({ comparison, changes }) {
   const open = new Set(leftOut(comparison));
   const left = changes.filter((change) => open.has(nameOf(change)));
-  const code = (name) => `<code>${html(name)}</code>`;
+  const code = (name) => `<u>${html(name)}</u>`;
   const of = (...kinds) => left.filter((change) => change.path !== undefined && kinds.includes(change.change)).map((change) => code(change.path));
   const parts = [
     ['deleted', of('deleted')],
@@ -67,7 +69,9 @@ function readable(text, said) {
     .join('');
 }
 
+const FONT = fs.readFileSync(new URL('./report-font.woff2', import.meta.url)).toString('base64');
 const STYLE = `
+@font-face{font-family:Report;src:url(data:font/woff2;base64,${FONT}) format("woff2")}
 :root{--ground:#0b0906;--ink:#eae4d6;--quiet:#978f80;--ember:#ff9e3d;--line:#2b261e;color-scheme:dark}
 @media (prefers-color-scheme:light){:root{--ground:#f6f2e9;--ink:#1b1712;--quiet:#6f6758;--ember:#b34a00;--line:#dcd4c4;color-scheme:light}}
 *{box-sizing:border-box}
@@ -77,8 +81,8 @@ header,footer,.job,small{color:var(--quiet)}
 header{display:flex;gap:1.5rem;flex-wrap:wrap;font-size:.875rem;margin-bottom:clamp(2rem,8vw,5rem)}
 header b{color:var(--ink)}
 .job{margin:0 0 1rem;max-width:36rem}
-.report{font:400 clamp(1.45rem,4.4vw,2.35rem)/1.32 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Naskh Arabic",serif;text-wrap:pretty}
-.report.long{font-size:clamp(1.1rem,2.6vw,1.35rem);line-height:1.5}
+.report{font:400 clamp(1.55rem,4.6vw,2.5rem)/1.28 Report,"Iowan Old Style",Palatino,Georgia,"Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;text-wrap:pretty}
+.report.long{font-size:clamp(1.15rem,2.6vw,1.4rem);line-height:1.5}
 .report p,.report ul{margin:0 0 .7em}.report ul{padding-inline-start:1.1em}
 .report .left-out{color:var(--ember);margin-top:.2em}
 code{font:.86em ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;overflow-wrap:anywhere}
@@ -95,7 +99,7 @@ footer p{margin:0 0 .6rem;max-width:40rem}
 @media print{:root{--ground:#fff;--ink:#000;--quiet:#555;--ember:#a33f00;--line:#ccc}}
 `.replace(/\n/g, '');
 
-const CLIENTS = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI', cursor: 'Cursor' };
+const CLIENTS = { demo: 'the ten seconds', mcp: 'over MCP', claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI', cursor: 'Cursor' };
 
 /** @param {string} record the text of a .qat-proof */
 export function page(record) {
