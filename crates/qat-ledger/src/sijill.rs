@@ -41,6 +41,7 @@ use crate::canonical::{blake3_digest_of, canonical_json, is_hash_hex, verify_sig
 use crate::error::LedgerError;
 use crate::keys::LedgerKey;
 use crate::model::{LedgerEdge, LedgerNode, LedgerRecord, Snapshot, SIJILL_FORMAT};
+use crate::strict::refuse_duplicate_names;
 use crate::verify::verify_record_sequence;
 
 /// A signed `.qat-proof` bundle: a complete, portable evidence snapshot.
@@ -49,6 +50,7 @@ use crate::verify::verify_record_sequence;
 /// authoritative representation; [`SijillBundle::to_markdown`] renders the same
 /// data for human review.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct SijillBundle {
     /// Bundle format marker ([`SIJILL_FORMAT`]).
     pub format: String,
@@ -229,8 +231,12 @@ impl SijillBundle {
     }
 
     /// Parse a `.qat-proof` JSON document without verifying it.
+    ///
+    /// A field that is not part of the format, or a name that stands twice in
+    /// one object, is an error: nothing may stand in a proof that nobody signed.
     pub fn from_json(json: &str) -> Result<Self, LedgerError> {
         serde_json::from_str(json)
+            .and_then(|bundle| refuse_duplicate_names(json).map(|()| bundle))
             .map_err(|error| LedgerError::Codec(format!("cannot parse sijill proof JSON: {error}")))
     }
 

@@ -47,6 +47,7 @@
 pub mod canonical;
 pub mod model;
 pub mod report;
+mod strict;
 pub mod verify;
 
 pub use canonical::{
