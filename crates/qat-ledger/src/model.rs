@@ -262,6 +262,7 @@ impl EdgeDraft {
 
 /// A signed, hash-chained ledger node as persisted and replayed from the log.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct LedgerNode {
     /// Content id: BLAKE3 hex of the canonical preimage (equal to `blake3`).
     pub id: String,
@@ -291,6 +292,7 @@ pub struct LedgerNode {
 
 /// A signed, hash-chained ledger edge as persisted and replayed from the log.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct LedgerEdge {
     /// Content id: BLAKE3 hex of the canonical preimage (equal to `blake3`).
     pub id: String,
@@ -347,7 +349,7 @@ impl fmt::Display for RecordType {
 ///
 /// JSON form: `{"record_type": "node", "prev_hash": "...", "node": {...}}`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "record_type", rename_all = "snake_case")]
+#[serde(tag = "record_type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum LedgerRecord {
     /// A node record and the id of the record before it.
     Node {
@@ -467,6 +469,7 @@ impl LedgerRecord {
 /// requested instant (which may fall between records or precede the first
 /// record); an empty snapshot of an empty ledger uses `0`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct Snapshot {
     /// Instant the snapshot describes, in Unix microseconds.
     pub as_of_us: i64,

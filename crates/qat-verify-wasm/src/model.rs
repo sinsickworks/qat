@@ -87,6 +87,7 @@ impl NodeKind {
 
 /// A signed ledger node as it appears inside a snapshot record.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct LedgerNode {
     /// Content id: BLAKE3 hex of the canonical preimage (equal to `blake3`).
     pub id: String,
@@ -116,6 +117,7 @@ pub struct LedgerNode {
 
 /// A signed ledger edge as it appears inside a snapshot record.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct LedgerEdge {
     /// Content id: BLAKE3 hex of the canonical preimage (equal to `blake3`).
     pub id: String,
@@ -147,7 +149,7 @@ pub struct LedgerEdge {
 /// from `qat-ledger::LedgerRecord` so that serde accepts and rejects exactly
 /// the same JSON documents.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "record_type", rename_all = "snake_case")]
+#[serde(tag = "record_type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum LedgerRecord {
     /// A node record and the id of the record before it.
     Node {
@@ -241,6 +243,7 @@ impl LedgerRecord {
 
 /// A point-in-time snapshot: the replay log plus id-indexed mirrors.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct Snapshot {
     /// Instant the snapshot describes, in Unix microseconds.
     pub as_of_us: i64,
@@ -279,6 +282,7 @@ impl Snapshot {
 
 /// The complete signed `.qat-proof` bundle (`qat-sijill/1`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct SijillBundle {
     /// Bundle format marker ([`SIJILL_FORMAT`]).
     pub format: String,

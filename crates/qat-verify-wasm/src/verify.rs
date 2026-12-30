@@ -21,6 +21,7 @@ use crate::report::{
     Check, RecordChecks, RecordReport, SnapshotSummary, VerifyReport, REPORT_SCHEMA,
     VERDICT_INVALID, VERDICT_VALID, VERIFIER,
 };
+use crate::strict::refuse_duplicate_names;
 
 /// A verification failure with the same `Display` text as the corresponding
 /// `qat_ledger::LedgerError` variant.
@@ -50,10 +51,14 @@ impl std::error::Error for VerifyError {}
 impl SijillBundle {
     /// Parse a `.qat-proof` JSON document without verifying it.
     ///
+    /// A field that is not part of the format, or a name that stands twice in
+    /// one object, is an error: nothing may stand in a proof that nobody signed.
+    ///
     /// Parse diagnostics are identical to `qat-ledger`'s
     /// `SijillBundle::from_json` (both use the same serde shape).
     pub fn from_json(json: &str) -> Result<Self, VerifyError> {
         serde_json::from_str(json)
+            .and_then(|bundle| refuse_duplicate_names(json).map(|()| bundle))
             .map_err(|error| VerifyError::Codec(format!("cannot parse sijill proof JSON: {error}")))
     }
 

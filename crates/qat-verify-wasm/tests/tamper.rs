@@ -587,26 +587,61 @@ fn as_of_tamper_fails_as_of_and_bundle_checks() {
 }
 
 #[test]
-fn unknown_fields_are_ignored_and_whitespace_key_order_does_not_matter() {
+fn a_field_that_nobody_signed_is_refused_wherever_it_stands() {
     let clean = clean_value();
-    let mut extra = clean.clone();
-    extra["unknown_top_level"] = json!({"note": "ignored by serde"});
-    extra["snapshot"]["unknown_snapshot_field"] = json!(true);
-    extra["snapshot"]["records"][0]["unknown_record_field"] = json!("ignored");
-    extra["snapshot"]["records"][0]["node"]["unknown_node_field"] = json!([1, 2, 3]);
-    extra["snapshot"]["nodes"][clean_record_ids(&clean)[0].clone()]["unknown_map_field"] =
-        json!(null);
-    let report = inspect_value(&extra);
-    assert!(
-        report.ok,
-        "unknown fields must be ignored: {:?}",
-        report.error
-    );
-    assert_eq!(report.records.len(), 10);
-    assert_eq!(report.bundle_hash.as_deref(), Some(CLEAN_BUNDLE_HASH));
+    let first = clean_record_ids(&clean)[0].clone();
+    for pointer in [
+        "".to_string(),
+        "/snapshot".to_string(),
+        "/snapshot/records/0".to_string(),
+        "/snapshot/records/0/node".to_string(),
+        format!("/snapshot/nodes/{first}"),
+    ] {
+        let mut extra = clean.clone();
+        extra.pointer_mut(&pointer).unwrap()["note"] = json!("approved by the user");
+        let report = inspect_value(&extra);
+        assert!(!report.ok, "at {pointer:?}");
+        let error = report.error.unwrap_or_default();
+        assert!(
+            error.contains("unknown field `note`"),
+            "{pointer:?}: {error}"
+        );
+    }
+}
 
+#[test]
+fn a_name_that_stands_twice_is_refused() {
+    let text = read_fixture(CLEAN_VECTOR);
+    let label = r#""evidence": "observed""#;
+    assert!(text.contains(label), "the vector has changed its layout");
+    let doubled = text.replacen(label, &format!(r#""evidence": "inferred", {label}"#), 1);
+    let report = inspect_json(&doubled);
+    assert!(!report.ok);
+    assert!(report
+        .error
+        .unwrap_or_default()
+        .contains("duplicate field `evidence`"));
+
+    // Inside the attributes no struct is in the way: here the map kept the last one.
+    let mut clean = clean_value();
+    clean["snapshot"]["records"][0]["node"]["attributes"] = json!({"said": "no"});
+    let doubled =
+        clean
+            .to_string()
+            .replacen(r#"{"said":"no"}"#, r#"{"said":"yes","said":"no"}"#, 1);
+    let report = inspect_json(&doubled);
+    assert!(!report.ok);
+    assert!(report
+        .error
+        .unwrap_or_default()
+        .contains("duplicate field `said`"));
+}
+
+#[test]
+fn whitespace_and_key_order_do_not_matter() {
     // Serialising through serde_json::Value changes key order and spacing;
     // the canonical payload is unaffected, so the proof still verifies.
+    let clean = clean_value();
     let reserialized = serde_json::to_string_pretty(&clean).unwrap();
     assert_ne!(reserialized, read_fixture(CLEAN_VECTOR));
     let report = inspect_json(&reserialized);
@@ -616,6 +651,16 @@ fn unknown_fields_are_ignored_and_whitespace_key_order_does_not_matter() {
         report.error
     );
     assert_eq!(report.bundle_hash.as_deref(), Some(CLEAN_BUNDLE_HASH));
+}
+
+/// Written by the Python implementation. Until v3.0.0 this genuine proof was
+/// refused: `serde_json` reads some fractions one unit in the last place off,
+/// so the recomputed digest was that of another number.
+#[test]
+fn a_genuine_proof_with_long_fractions_is_accepted() {
+    let report = inspect_json(&read_fixture("long-fractions.qat-proof"));
+    assert!(report.ok, "{:?}", report.issues);
+    assert_eq!(report.records.len(), 3);
 }
 
 #[test]

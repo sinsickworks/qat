@@ -206,6 +206,7 @@ mod ledger;
 mod model;
 mod sijill;
 mod store;
+mod strict;
 mod verify;
 
 pub use canonical::{canonical_json, record_preimage};

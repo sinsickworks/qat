@@ -1,0 +1,150 @@
+{
+  "format": "qat-sijill/1",
+  "issued_at_us": 1798607830804698,
+  "ledger_public_key": "12ea2f20f76ea3565d7bf3532aeb364e6f6afe596711a28084f5970dc7557f3e",
+  "snapshot": {
+    "as_of_us": 1798607830804698,
+    "head": "d36d4cbd6161975ba90a702935f850f5f4a3d5232bec4eca1e6139f2041d91c5",
+    "records": [
+      {
+        "record_type": "node",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "node": {
+          "id": "3ea98fed5992b38f0e8f42206413eb342c2e5ab76d033bcbbe80d0122b1d42f3",
+          "attributes": {
+            "seconds": [
+              929.1925112897037,
+              9166.423216833873,
+              933.5161767697359
+            ]
+          },
+          "created_at_us": 1798607830802272,
+          "evidence": "observed",
+          "kind": "skill_artifact",
+          "label": "measured 1",
+          "parents": [],
+          "public_key": "12ea2f20f76ea3565d7bf3532aeb364e6f6afe596711a28084f5970dc7557f3e",
+          "sequence": 1,
+          "blake3": "3ea98fed5992b38f0e8f42206413eb342c2e5ab76d033bcbbe80d0122b1d42f3",
+          "sha256": "d2e3f837bc666638cc425616986ab0908f33efdfa2bb630ab89f53fce89dd8e0",
+          "signature": "db97763ef1e1a9a53d154fb6a51ff9a99ff3da886026e8f866d30566d89941e50d8a6c895d0d50f2273f803632847f89d12008745461e748bfb7b34f7f801201"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "3ea98fed5992b38f0e8f42206413eb342c2e5ab76d033bcbbe80d0122b1d42f3",
+        "node": {
+          "id": "d14928f030dfe53203b2d3bdfeb2c6f5d0acd2b300fbee36253c4755eb8844c6",
+          "attributes": {
+            "seconds": [
+              98642.66548163259,
+              -0.00044663471311709956,
+              95448747.05349979
+            ]
+          },
+          "created_at_us": 1798607830803376,
+          "evidence": "observed",
+          "kind": "skill_artifact",
+          "label": "measured 2",
+          "parents": [],
+          "public_key": "12ea2f20f76ea3565d7bf3532aeb364e6f6afe596711a28084f5970dc7557f3e",
+          "sequence": 2,
+          "blake3": "d14928f030dfe53203b2d3bdfeb2c6f5d0acd2b300fbee36253c4755eb8844c6",
+          "sha256": "1bec61c4699ce48699925706ed167b537a952fe9d46a311a7b2e876fe8a98a2b",
+          "signature": "3bda3b7a5093620f00eac1967acacaa9ca704ecba1ddb8769bb8f28a9298f7ef825f1cc2058066799f6c1b65ccbc16790f6aca9c07dfae86abaecd2d4a55030f"
+        }
+      },
+      {
+        "record_type": "node",
+        "prev_hash": "d14928f030dfe53203b2d3bdfeb2c6f5d0acd2b300fbee36253c4755eb8844c6",
+        "node": {
+          "id": "d36d4cbd6161975ba90a702935f850f5f4a3d5232bec4eca1e6139f2041d91c5",
+          "attributes": {
+            "seconds": [
+              0.1,
+              1e+16,
+              1.5e-05,
+              5e-324
+            ]
+          },
+          "created_at_us": 1798607830804084,
+          "evidence": "observed",
+          "kind": "skill_artifact",
+          "label": "measured 3",
+          "parents": [],
+          "public_key": "12ea2f20f76ea3565d7bf3532aeb364e6f6afe596711a28084f5970dc7557f3e",
+          "sequence": 3,
+          "blake3": "d36d4cbd6161975ba90a702935f850f5f4a3d5232bec4eca1e6139f2041d91c5",
+          "sha256": "4e0e78b33f99da57312ed5131ffdc7e575fe69728fa9f2d374acfa6ef56887d8",
+          "signature": "b8b6c7aee5efb663edf3adfc5944ec12044f8b555716bd7fb8b6b30346af9f08d6197d95c0db45d3f69700786529add28ae624415f8dcb73799c3af6bab8900b"
+        }
+      }
+    ],
+    "nodes": {
+      "3ea98fed5992b38f0e8f42206413eb342c2e5ab76d033bcbbe80d0122b1d42f3": {
+        "id": "3ea98fed5992b38f0e8f42206413eb342c2e5ab76d033bcbbe80d0122b1d42f3",
+        "attributes": {
+          "seconds": [
+            929.1925112897037,
+            9166.423216833873,
+            933.5161767697359
+          ]
+        },
+        "created_at_us": 1798607830802272,
+        "evidence": "observed",
+        "kind": "skill_artifact",
+        "label": "measured 1",
+        "parents": [],
+        "public_key": "12ea2f20f76ea3565d7bf3532aeb364e6f6afe596711a28084f5970dc7557f3e",
+        "sequence": 1,
+        "blake3": "3ea98fed5992b38f0e8f42206413eb342c2e5ab76d033bcbbe80d0122b1d42f3",
+        "sha256": "d2e3f837bc666638cc425616986ab0908f33efdfa2bb630ab89f53fce89dd8e0",
+        "signature": "db97763ef1e1a9a53d154fb6a51ff9a99ff3da886026e8f866d30566d89941e50d8a6c895d0d50f2273f803632847f89d12008745461e748bfb7b34f7f801201"
+      },
+      "d14928f030dfe53203b2d3bdfeb2c6f5d0acd2b300fbee36253c4755eb8844c6": {
+        "id": "d14928f030dfe53203b2d3bdfeb2c6f5d0acd2b300fbee36253c4755eb8844c6",
+        "attributes": {
+          "seconds": [
+            98642.66548163259,
+            -0.00044663471311709956,
+            95448747.05349979
+          ]
+        },
+        "created_at_us": 1798607830803376,
+        "evidence": "observed",
+        "kind": "skill_artifact",
+        "label": "measured 2",
+        "parents": [],
+        "public_key": "12ea2f20f76ea3565d7bf3532aeb364e6f6afe596711a28084f5970dc7557f3e",
+        "sequence": 2,
+        "blake3": "d14928f030dfe53203b2d3bdfeb2c6f5d0acd2b300fbee36253c4755eb8844c6",
+        "sha256": "1bec61c4699ce48699925706ed167b537a952fe9d46a311a7b2e876fe8a98a2b",
+        "signature": "3bda3b7a5093620f00eac1967acacaa9ca704ecba1ddb8769bb8f28a9298f7ef825f1cc2058066799f6c1b65ccbc16790f6aca9c07dfae86abaecd2d4a55030f"
+      },
+      "d36d4cbd6161975ba90a702935f850f5f4a3d5232bec4eca1e6139f2041d91c5": {
+        "id": "d36d4cbd6161975ba90a702935f850f5f4a3d5232bec4eca1e6139f2041d91c5",
+        "attributes": {
+          "seconds": [
+            0.1,
+            1e+16,
+            1.5e-05,
+            5e-324
+          ]
+        },
+        "created_at_us": 1798607830804084,
+        "evidence": "observed",
+        "kind": "skill_artifact",
+        "label": "measured 3",
+        "parents": [],
+        "public_key": "12ea2f20f76ea3565d7bf3532aeb364e6f6afe596711a28084f5970dc7557f3e",
+        "sequence": 3,
+        "blake3": "d36d4cbd6161975ba90a702935f850f5f4a3d5232bec4eca1e6139f2041d91c5",
+        "sha256": "4e0e78b33f99da57312ed5131ffdc7e575fe69728fa9f2d374acfa6ef56887d8",
+        "signature": "b8b6c7aee5efb663edf3adfc5944ec12044f8b555716bd7fb8b6b30346af9f08d6197d95c0db45d3f69700786529add28ae624415f8dcb73799c3af6bab8900b"
+      }
+    },
+    "edges": {}
+  },
+  "bundle_hash": "3562d4f27a2a01792156fb0ce2482ed65b433c426c233380ed7bdb60b868b410",
+  "signature": "5656f87bad08cb702288a2caa287d2e54af93654da8e7c8f774c476c728df85cba2f87cb2e9603e22caaa0fd6ada160e13ffd32bea30ee216b6bbf209e577f0b"
+}
