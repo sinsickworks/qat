@@ -1,15 +1,18 @@
+import importlib.util
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from qat_proof import verify
 from qat_proof._blake3 import blake3
-from qat_proof.record import canonical, check_record, own_key, passing_key, write_record
+from qat_proof.record import as_rust, canonical, check_record, own_key, passing_key, write_record
 
 ROOT = Path(__file__).parents[2]
+CASES = ROOT.parent / "standards" / "conformance"
 VECTORS = json.loads((ROOT / "js" / "test" / "blake3-vectors.json").read_text("utf-8"))["cases"]
 
 
@@ -26,6 +29,38 @@ def test_canonical_json():
         canonical({"a": 1.5})
     with pytest.raises(ValueError):
         canonical({"a": 2**53})
+
+
+def test_numbers_as_the_gate_writes_them():
+    spelled = {3.1: "3.1", 1.0: "1.0", 1e15: "1000000000000000.0", 1e16: "1e+16", 1.5e22: "1.5e+22", 1e-4: "0.0001", 1.5e-5: "0.000015"}
+    spelled |= {-2.5e-5: "-0.000025", 1e-6: "1e-6", 5e-324: "5e-324", 2**64 - 1: "18446744073709551615", -(2**63): "-9223372036854775808"}
+    assert {number: as_rust(number) for number in spelled} == spelled
+
+
+def shared_cases():
+    """The cases of standards/conformance, which the verifier for the browser has to pass too."""
+    spec = importlib.util.spec_from_file_location("conformance", CASES / "conformance.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["conformance"] = module
+    spec.loader.exec_module(module)
+    manifest = json.loads((CASES / "vectors" / "manifest.json").read_text("utf-8"))
+    texts = {one["id"]: (ROOT.parent / one["path"]).read_text("utf-8") for one in manifest["fixtures"]}
+    cases, errors = module.build_cases(manifest, ROOT.parent, texts)
+    assert not errors
+    return cases
+
+
+@pytest.mark.parametrize("case", shared_cases(), ids=lambda case: case["id"])
+def test_shared_cases(case):
+    expected = case["expected"]
+    result = verify(case["proof"])
+    if case["id"] == "T20":  # A field that nobody signed. The Rust verifier passes over it, we refuse it.
+        assert not result["ok"]
+        return
+    assert result["ok"] == (expected["verdict"] == "valid")
+    if expected["verdict"] == "invalid":
+        places = {int(issue.split()[1].rstrip(":")) for issue in result["issues"] if issue.startswith("entry ")}
+        assert sorted(places) == expected["flagged_records"]
 
 
 def entries():

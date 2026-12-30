@@ -14,7 +14,7 @@ import re
 import secrets
 import stat
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -43,20 +43,39 @@ _HASH = re.compile(r"[0-9a-f]{64}")
 _LONE = re.compile("[\ud800-\udfff]")
 
 
-def canonical(value: Any) -> str:
-    """Canonical JSON: UTF-8, no white space, keys sorted by code point, whole numbers only."""
+def _whole(value: int | float) -> str:
+    """The numbers we write: whole, and small enough for every reader."""
+    if isinstance(value, float):
+        raise TypeError("a record cannot hold float")
+    if abs(value) >= 2**53:
+        raise ValueError(f"a record holds whole numbers below 2^53 only, not {value}")
+    return str(value)
+
+
+def as_rust(value: int | float) -> str:
+    """The numbers we read. The gate writes fractions and 64-bit numbers too, in the spelling of Rust."""
+    if isinstance(value, int) and -(2**63) <= value < 2**64:
+        return str(value)
+    mantissa, _, power = repr(float(value)).partition("e")
+    if not power:
+        return mantissa
+    if int(power) == -5:  # Python goes over to powers of ten one place earlier than Rust.
+        return re.sub(r"^(-?)", r"\g<1>0.0000", mantissa.replace(".", ""))
+    return f"{mantissa}e{int(power):+d}"
+
+
+def canonical(value: Any, number: Callable[[int | float], str] = _whole) -> str:
+    """Canonical JSON: UTF-8, no white space, keys sorted by code point."""
     if value is None or isinstance(value, bool):
         return {None: "null", True: "true", False: "false"}[value]
     if isinstance(value, str):
         return json.dumps(_LONE.sub("\ufffd", value), ensure_ascii=False)
-    if isinstance(value, int):
-        if abs(value) >= 2**53:
-            raise ValueError(f"a record holds whole numbers below 2^53 only, not {value}")
-        return str(value)
+    if isinstance(value, (int, float)):
+        return number(value)
     if isinstance(value, dict):
-        return "{" + ",".join(f"{canonical(key)}:{canonical(value[key])}" for key in sorted(value)) + "}"
+        return "{" + ",".join(f"{canonical(key)}:{canonical(value[key], number)}" for key in sorted(value)) + "}"
     if isinstance(value, (list, tuple)):
-        return "[" + ",".join(map(canonical, value)) + "]"
+        return "[" + ",".join(canonical(item, number) for item in value) + "]"
     raise TypeError(f"a record cannot hold {type(value).__name__}")
 
 
@@ -213,7 +232,8 @@ def _check(proof: dict[str, Any]) -> list[str]:
         names = ["created_at_us", "evidence", "public_key", "sequence"]
         names += ["attributes", "kind", "label", "parents"] if kind == "node" else ["from", "relation", "to"]
         text = canonical(
-            {**{name: entry[name] for name in names}, "prev_hash": record["prev_hash"], "record_type": kind, "version": 1}
+            {**{name: entry[name] for name in names}, "prev_hash": record["prev_hash"], "record_type": kind, "version": 1},
+            as_rust,
         ).encode()
         digest = blake3(text)
         if digest.hex() != entry["blake3"] or hashlib.sha256(text).hexdigest() != entry["sha256"]:
@@ -233,7 +253,7 @@ def _check(proof: dict[str, Any]) -> list[str]:
         issues.append("the head is not the last entry")
     if last_time is not None and snapshot["as_of_us"] < last_time:
         issues.append("the record is dated before its last entry")
-    payload = canonical({name: proof[name] for name in ("format", "issued_at_us", "ledger_public_key", "snapshot")}).encode()
+    payload = canonical({name: proof[name] for name in ("format", "issued_at_us", "ledger_public_key", "snapshot")}, as_rust).encode()
     digest = blake3(payload)
     if digest.hex() != proof["bundle_hash"]:
         issues.append("the whole is not what was signed")
