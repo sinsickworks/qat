@@ -45,6 +45,9 @@ jobs:
       - run: npm pack --pack-destination ${{ runner.temp }}
       - name: The one line, as a stranger runs it
         run: node scripts/as-a-stranger.mjs "${{ runner.temp }}/qat-proof-0.1.0.tgz"
+      - name: What it costs
+        if: matrix.node == 22
+        run: node scripts/cost.mjs
 
   python:
     name: PyPI package, ${{ matrix.os }}, Python ${{ matrix.python }}
@@ -76,9 +79,9 @@ jobs:
         run: python ../vectors/differential.py 5000 ${{ github.run_number }}
       - name: The wheel, on its own
         run: |
-          python -m build --wheel --outdir "${{ runner.temp }}/dist"
-          python -m pip install -q pipx
-          python -m pipx run --spec "$(ls ${{ runner.temp }}/dist/*.whl)" qat-proof
+          python -m build --wheel --outdir "$RUNNER_TEMP/dist"
+          python -m pip install -q --force-reinstall --no-deps "$RUNNER_TEMP"/dist/*.whl
+          cd "$RUNNER_TEMP" && qat-proof
         shell: bash
 
   agents:

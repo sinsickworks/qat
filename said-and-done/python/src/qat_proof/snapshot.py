@@ -117,7 +117,8 @@ def _read(file: Path, before: Entry | None) -> Entry:
     info = os.lstat(file)
     mode = stat.S_IMODE(info.st_mode) if POSIX else 0
     mark = (info.st_size, info.st_ctime_ns, info.st_mtime_ns, info.st_ino)
-    if before and before.mark == mark and before.mode == mode:
+    # Windows gives Python no time of the last change of the entry itself. There every file is read again.
+    if POSIX and before and before.mark == mark and before.mode == mode:
         return before
     if stat.S_ISLNK(info.st_mode):
         return Entry(info.st_size, mode, mark, hashlib.sha256(os.fsencode(os.readlink(file))).hexdigest(), link=True)
