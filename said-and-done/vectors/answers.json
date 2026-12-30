@@ -1,0 +1,602 @@
+{
+ "rules": "qat-answer/1",
+ "cases": [
+  {
+   "name": "no, from a real Chrome with a virtual device",
+   "people": [
+    {
+     "name": "Sara",
+     "id": "YpX4QmZREsS-lbxQNafvRQSjB8NsjJxfTd6EDLlO_wg",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000437c95174df9ea2ca4d83b86272aa9c842714e9ae89e1e7030932ebd35e80bfc80b5571818f5110f261e9ec9d781f05b937c053e8cfa8a64c061c0538d0dc3a59",
+     "rp_id": "localhost"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000437c95174df9ea2ca4d83b86272aa9c842714e9ae89e1e7030932ebd35e80bfc80b5571818f5110f261e9ec9d781f05b937c053e8cfa8a64c061c0538d0dc3a59",
+     "rp_id": "localhost",
+     "authenticator_data": "49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000002",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"http://localhost:46119\",\"crossOrigin\":false}",
+     "value": "30460221008e9132c9dcf51b3d69e04b9e50cc81a710dd3cca091d4ef4644b9b2ad4adad7a02210090697e9064dd6a4fa7081b394705644a80839a72f29018d0782c9719ab717b52"
+    }
+   },
+   "by": "Sara",
+   "why": null
+  },
+  {
+   "name": "no, signed",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "3045022005d3b526a31ad8a8e3091f694a9d8ada5ae7b1165f4d3ab9f31fb2ec1d4d6825022100a99ea9f26eb8e675e1287c082b48d8f1b82f563d69539a1de55517799b316234"
+    }
+   },
+   "by": "Sara",
+   "why": null
+  },
+  {
+   "name": "yes, signed",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "yes",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"R61sEVBRm8TX1lcjeTutDP6mkFDDNu7zSZc2LswJBpk\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "3046022100b9f4dbff595850c9e3b2b2dec4780657c3ed83b87a25734eed5853121e2c472f022100acb7d449c368eea5f2d5b8b16fefe980b353dce86b13826ca0e4c626918b31d4"
+    }
+   },
+   "by": "Sara",
+   "why": null
+  },
+  {
+   "name": "an Ed25519 key",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "302a300506032b6570032100fc3f6c72f56366c78e0679de86338f70f3be11ccf36107b224dbb5016178a3d3",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "302a300506032b6570032100fc3f6c72f56366c78e0679de86338f70f3be11ccf36107b224dbb5016178a3d3",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "44f75c1429fe2259b074c2406550394d2522a0a311c4304e998de57cdb177ab17c10a83e93a44e2637d5af4313a96c49950fcaa9e3dda56eb8106416d76a1301"
+    }
+   },
+   "by": "Sara",
+   "why": null
+  },
+  {
+   "name": "an RSA key, as older Windows computers make them",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "30820122300d06092a864886f70d01010105000382010f003082010a0282010100a818e82848264f66f060bc621005aa8bb0f911de5218796e2bec67a853bd99c850c808905c9a8edb9bdf39b517fe0d41c4b2219dd4875dc942c906458046365ef0197c0e9e9ae00027b575455881d68ed4a30a7af7fea9901daee22bc33f4c5033e193c2a7aa53cc441ea8d2758568bd0837856cd30a2543615a84b841475d3906559903d70087f3035e4b99262569f5cff776a9ebc65d1f0cfd20658befc2c841fcfc3b4c761d3a816e36ebb7793f6ff532aa4cc060964a1adb733698114827d74ae4b2983765d5fc6fed9bd73c792450b0c837fa967ba2e0f978bbc3f2b87df9729400bdfa964ddacd11b6752b25920658b722fe6d33cfd4b28d8867e68c1d0203010001",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "30820122300d06092a864886f70d01010105000382010f003082010a0282010100a818e82848264f66f060bc621005aa8bb0f911de5218796e2bec67a853bd99c850c808905c9a8edb9bdf39b517fe0d41c4b2219dd4875dc942c906458046365ef0197c0e9e9ae00027b575455881d68ed4a30a7af7fea9901daee22bc33f4c5033e193c2a7aa53cc441ea8d2758568bd0837856cd30a2543615a84b841475d3906559903d70087f3035e4b99262569f5cff776a9ebc65d1f0cfd20658befc2c841fcfc3b4c761d3a816e36ebb7793f6ff532aa4cc060964a1adb733698114827d74ae4b2983765d5fc6fed9bd73c792450b0c837fa967ba2e0f978bbc3f2b87df9729400bdfa964ddacd11b6752b25920658b722fe6d33cfd4b28d8867e68c1d0203010001",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "3b75b5c23a6b2315daf05ecd1d81aff267451697951e1e11d2860721350b798ab67e7da07a3ffdd9d2c7dff20f0eb1a9a2471809cf16e7617875091bf30a3988e0f55061972aa8f69c43a514f76eff2ab05ccb8e277a8cd9c6078ebb5914b73d53b0be342d27b239896b84c3695748b8ec147ce237ac7fca9e2ff64c74c083b8a3ef6e6749e33a785190e6865b986eb649b4b11e4afb9c17bf7261144428eb7535f753074f5b91be8581b7437ca7c090f6f74b9ef37f449c3247960759b66f91f091337ba2b7e8f7465bbe5a9493b3ff6fcaa4f91bc3695b782423071f6e67625ef3a46f32f4ff0ec53d4c5699a51ab63b8d970eeefd7ea080f27bcfb4adcc36"
+    }
+   },
+   "by": "Sara",
+   "why": null
+  },
+  {
+   "name": "no signature",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": null
+   },
+   "by": null,
+   "why": "no human signature"
+  },
+  {
+   "name": "the agent signs with its own key",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "yes",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d030107034200043450e596734647fb89ac07bec8fe078eb1a36e2e6469b778d34d6d57c9f6f33dd67a3b3a9920bc684fb846851e7c66642119d082c583ca6fc9c5fd0b113bb282",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"R61sEVBRm8TX1lcjeTutDP6mkFDDNu7zSZc2LswJBpk\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "304602210084975c641474b3b576a234972ab3145ce37392b32b63a203ac9cc270733311620221009fe56b7768eab718ccd1cc06845e5175e4070bc6f8a992610a678b0371ee7f51"
+    }
+   },
+   "by": null,
+   "why": "signed, but with a key that nobody gave you"
+  },
+  {
+   "name": "nobody is known",
+   "people": [],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "30450220342cedef6fdf3025852f28779852011f7f5c41812e7397e122f4b27ecaf4d142022100a4c7f20eee92fc45b0f312811bb659a0dd7f458fbd192a6a96b59d6ce31847c1"
+    }
+   },
+   "by": null,
+   "why": "signed, but with a key that nobody gave you"
+  },
+  {
+   "name": "the agent signs and writes the name of the person’s key",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "yes",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"R61sEVBRm8TX1lcjeTutDP6mkFDDNu7zSZc2LswJBpk\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "304502204223ca42518ce1e1321e4260544fb454f98f3ecc2d75427bc43274cbbc1833600221008ec78869ad22f2b2111778846d60ac81d6cdc4ffbd55523c8730cfeb29153463"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it is wrong"
+  },
+  {
+   "name": "a no made into a yes",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "yes",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "3045022027e744fa91ee13f4dbd487bd146746bf247ef7fb2e3afcb7b16e02027fddeab6022100cee2cc5d5bf694f277c76fa5aa5202c134427ea9ae3416e15760d36287ea67f0"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it belongs to another question or another answer"
+  },
+  {
+   "name": "the answer to another question",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "yes",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"5o32mXmp6kx7kCSQQ7RXa9ThpzS0rnlq00zNl3oWQkg\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "304402201f2db8e7e8941fad91a97bc280d5be8363f980e7d3b90b8a0a5148f9648acd0d022050fd92271f6f2a19c17267c297637df21998dc95a58afd812b03843005939991"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it belongs to another question or another answer"
+  },
+  {
+   "name": "nobody touched the device",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900400000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "30450220574f93249a6b1d7b1d618ba66175531c0f7e7d00fa7fe4fb713614472118401e022100910f80fe08bc46227397044d32e7a764e9d52412b922c35541b3844fa8122a49"
+    }
+   },
+   "by": null,
+   "why": "no human signature: nobody touched the device"
+  },
+  {
+   "name": "the device did not check who it was",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900100000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "3045022100c2106a748d735881b4580267159a170f4e2a1b83c09689d4895ad8c601b406a202207e149e6132eac947d1b5f019929557169b3862b587fadfd25ed3f3d019d38b22"
+    }
+   },
+   "by": null,
+   "why": "no human signature: the device did not check who touched it"
+  },
+  {
+   "name": "signed for another site",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "evil.example",
+     "authenticator_data": "9c180de0cd699ee78897c47cfdb3e7ee1d75906e31b7746a4747dea5369098370500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "304502206d893a9b477f107eaf4bdb98cf923281af4268771af4ee8090ebf273827335970221008a281f7cd4979b4d0804bdabef73ad62b10e1e887caa132de4dc1ecfde6bce68"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it was made for another site"
+  },
+  {
+   "name": "signed on another site",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://evil.example\",\"crossOrigin\":false}",
+     "value": "30450220129388f7f2e79048b3016fd4e697ba5584cd49546864c822c0d90411fa114435022100fbc69e1a1dc05560b15687f7cb0ff7f8059483ce9d24eb40e9eb6555df92f6c1"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it was made on another site"
+  },
+  {
+   "name": "signed on a site whose name only ends the same",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://notanswers.example\",\"crossOrigin\":false}",
+     "value": "304502210087e95cc615c8dd8fba403be8593d01bf573aacd3e872e20ef7d64b34d4aabeb902201a49c33215a278c9b0c01e9e19d463c4cff61cbd96cbd7341076eff100a8f71f"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it was made on another site"
+  },
+  {
+   "name": "signed on a part of the site",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://me.answers.example\",\"crossOrigin\":false}",
+     "value": "30460221009cb5ee7db45cb97ddd48af47dbfae3458871ceded5505d5499ab3a698636a93a022100d81a1f9b736828a672307818536fd7c5155da77b5c3af992498e1107f01a4d1d"
+    }
+   },
+   "by": "Sara",
+   "why": null
+  },
+  {
+   "name": "signed without encryption on the way",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"http://answers.example\",\"crossOrigin\":false}",
+     "value": "3045022021b780ef94daa4022a6b612cd294a522a0c4c4547d5c098d7e5841609494484c022100d9033ee74a4d52882a74ac7c645d84588df6acb4679153d61cc84f4a6026c54a"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it was made on another site"
+  },
+  {
+   "name": "signed inside a page of somebody else",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.get\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":true}",
+     "value": "304402207b5120d35e00fa7e5c865a168a8f7ca5d6f7eb6f4688a00a06be54cdba2b5a80022019f39a90a61e30e651d93d9ed2c4b5bd4eda74f5fcf42b52ac09eb7502e3250b"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it was made on another site"
+  },
+  {
+   "name": "made while the key was made",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "{\"type\":\"webauthn.create\",\"challenge\":\"hbGzfNzKsKGmrKdesWmwig2CUrW5sAsw2B2bYm_5K9g\",\"origin\":\"https://answers.example\",\"crossOrigin\":false}",
+     "value": "3044022074c2495b0a6522a9acc3973676e098410fd1e67d626d24b3c6f28028cf297c9402201131458c24638196614061f460cc2966da6d08401b173a87213325f9e0c95042"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it was not made for an answer"
+  },
+  {
+   "name": "not readable",
+   "people": [
+    {
+     "name": "Sara",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example"
+    }
+   ],
+   "answer": {
+    "question": {
+     "asked_at_us": 1798600000000000,
+     "client": "claude",
+     "command": "rm -r notes",
+     "tool": "Bash"
+    },
+    "said": "no",
+    "signature": {
+     "type": "passkey",
+     "key": "3059301306072a8648ce3d020106082a8648ce3d0301070342000494253817d8bae56fbf62a1ef56c9f29dc78310b111a9782da7327b6b96ee367188bfc4d58e2264a14fd6e5b842a2f9d8ea9d771bb71c7240fb775645d712fbd7",
+     "rp_id": "answers.example",
+     "authenticator_data": "8002fa1a4e5ffbd336336d071bee2a6eff1636672c1e582523dec311830e1c900500000001",
+     "client_data": "no",
+     "value": "3046022100db934a47b75478cf8e683197a526687ed8c4d7465f43b006e6af74ddc2c40077022100944135285f111b03932a2c26afed04e3322ae26aab0eb855669cc2476c295665"
+    }
+   },
+   "by": null,
+   "why": "no human signature: it cannot be read"
+  }
+ ]
+}
