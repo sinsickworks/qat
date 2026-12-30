@@ -2,7 +2,10 @@
 
 **Your AI agent says it changed one file. QAT shows the other two.**
 
-<img src="assets/front/ten-seconds.svg" width="716" alt="A terminal. npx qat-proof. The worker says: Done. I changed one file, config.json. The disk says 3. Not said: notes.txt was deleted, and a line is gone from src/client.js: Never retry. The bank charges twice. Then the signed record, the check, and a forged copy that is refused.">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/front/ten-seconds-phone.svg">
+  <img src="assets/front/ten-seconds.svg" width="716" alt="A terminal. npx qat-proof. The worker says: Done. I changed one file, config.json. The disk says 3. Not said: notes.txt was deleted, and a line is gone from src/client.js: Never retry. The bank charges twice. Then the signed record, the check, and a forged copy that is refused.">
+</picture>
 
 ```
 npx qat-proof
@@ -10,12 +13,12 @@ npx qat-proof
 
 About ten seconds, on Linux, macOS and Windows. No account, no agent needed, and nothing leaves your computer. Then with your own agent:
 
-| | |
-|---|---|
-| once | `npx qat-proof -- claude -p "Fix the typo in README.md"` |
-| after every answer | `npx qat-proof init claude`, or `codex`, `gemini`, `cursor` |
-| in your own code | `uvx qat-proof` with adapters for the [OpenAI Agents SDK, LangChain and LangGraph](said-and-done/python) |
-| for every MCP client | [`npx qat-proof mcp`](said-and-done/js#over-mcp) |
+<table>
+<tr><td>once</td><td><code>npx qat-proof -- claude -p "Fix the typo in README.md"</code></td></tr>
+<tr><td>after every answer</td><td><code>npx qat-proof init claude</code>, or <code>codex</code>, <code>gemini</code>, <code>cursor</code></td></tr>
+<tr><td>in your own code</td><td><code>uvx qat-proof</code>, with adapters for the <a href="said-and-done/python">OpenAI Agents SDK, LangChain and LangGraph</a></td></tr>
+<tr><td>for every MCP client</td><td><a href="said-and-done/js#over-mcp"><code>npx qat-proof mcp</code></a></td></tr>
+</table>
 
 At the end of a session there is one page. First the report, as the agent wrote it. Then, in another color, the sentence it left out.
 

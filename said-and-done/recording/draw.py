@@ -2,17 +2,19 @@
 """Draws an asciinema v2 file as one moving SVG: real letters, no script, no font inside.
 
     python3 draw.py ten-seconds.cast ten-seconds.svg
+    python3 draw.py ten-seconds.cast ten-seconds-phone.svg --columns 42 --without look once always
 
 The words and their order come from the recording. The program needs a third of
 a second; a person needs longer to read. So the pauses are ours, and only they
 (PAUSE below, seconds before a line that starts with these words). It plays
 three times and then stands still. Where motion is not wanted, it stands still
-from the beginning.
+from the beginning. The narrow drawing for phones breaks the same lines at 42
+columns and leaves out the last three, which are commands for later.
 """
 
+import argparse
 import json
 import re
-import sys
 from html import escape
 
 NIGHT, IVORY, QUIET, EMBER, SPARK = "#0b0906", "#eae4d6", "#978f80", "#ff9e3d", "#fff1d6"
@@ -22,7 +24,13 @@ PAUSE = {"QAT": 0.3, "job": 0.35, "worker": 0.35, "says": 0.7, "The disk": 1.6, 
          "record": 1.6, "check": 0.35, "forgery": 0.7, "look": 1.2, "once": 0.2, "always": 0.2}
 REST = 6.0
 
-source, target = sys.argv[1:3]
+parser = argparse.ArgumentParser()
+parser.add_argument("source")
+parser.add_argument("target")
+parser.add_argument("--columns", type=int)
+parser.add_argument("--without", nargs="*", default=[])
+args = parser.parse_args()
+source, target = args.source, args.target
 with open(source, encoding="utf-8") as file:
     header, *events = [json.loads(line) for line in file]
 text = "".join(data for _, kind, data in events if kind == "o").replace("\r", "")
@@ -52,6 +60,21 @@ for raw in text.split("\n"):
                 runs.append((column + lead, part.strip(), colour, bold))
             column += len(part)
     lines.append(runs)
+lines = [runs for runs in lines if not runs or runs[0][1] not in args.without]
+if args.columns:  # Break at the last space that fits, and go on below the second column.
+    broken = []
+    for runs in lines:
+        here = []
+        for column, word, colour, bold in runs:
+            if here and column + len(word) > args.columns and column > 12:
+                broken.append(here)
+                here, column = [], 12
+            while column + len(word) > args.columns and (cut := word.rfind(" ", 0, args.columns - column + 1)) > 0:
+                broken.append([*here, (column, word[:cut], colour, bold)])
+                here, column, word = [], 12, word[cut + 1 :]
+            here.append((column, word, colour, bold))
+        broken.append(here)
+    lines = broken
 while lines and not lines[-1]:
     lines.pop()
 
@@ -67,7 +90,7 @@ for runs in lines:
     times.append(clock)
 total = clock + REST
 
-columns = max([header["width"]] + [column + len(word) for runs in lines for column, word, _, _ in runs])
+columns = max([args.columns or header["width"]] + [column + len(word) for runs in lines for column, word, _, _ in runs])
 width = round(columns * CELL + 2 * PAD)
 height = round((len(lines) + 1) * LINE + 2 * PAD - 6)
 share = lambda seconds: f"{100 * seconds / total:.3f}%"
