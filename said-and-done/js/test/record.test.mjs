@@ -6,6 +6,7 @@ import { byCodePoint, canonical } from '../lib/canonical.mjs';
 import { passingKey } from '../lib/keys.mjs';
 import { writeRecord } from '../lib/record.mjs';
 import { rustVerify } from '../lib/rust-verifier.mjs';
+import { verify } from '../lib/session.mjs';
 
 const official = JSON.parse(fs.readFileSync(new URL('./blake3-vectors.json', import.meta.url)));
 
@@ -60,6 +61,36 @@ test('the Rust verifier refuses every single changed word', () => {
     change(copy);
     assert.equal(rustVerify(JSON.stringify(copy)).ok, false, what);
   }
+});
+
+test('every digit of a record counts', () => {
+  const text = JSON.stringify(writeRecord(entries.slice(0, 1), passingKey()));
+  for (let at = 0; at < text.length; at++) {
+    if (!/[0-9]/.test(text[at])) continue;
+    const other = `${text.slice(0, at)}${(Number(text[at]) + 1) % 10}${text.slice(at + 1)}`;
+    assert.equal(verify(other).ok, false, `digit at ${at}: ${text.slice(at - 20, at + 5)}`);
+  }
+});
+
+test('a field that nobody signed is refused, wherever it stands', () => {
+  const proof = writeRecord(entries, passingKey());
+  const foreign = {
+    'on top': (p) => (p.note = 'approved by the user'),
+    'in the snapshot': (p) => (p.snapshot.note = 'approved by the user'),
+    'beside an entry': (p) => (p.snapshot.records[1].note = 'approved by the user'),
+    'in an entry': (p) => (p.snapshot.records[1].node.note = 'approved by the user'),
+    'in the index': (p) => (Object.values(p.snapshot.nodes)[1].note = 'approved by the user'),
+  };
+  for (const [where, add] of Object.entries(foreign)) {
+    const copy = structuredClone(proof);
+    add(copy);
+    const result = verify(JSON.stringify(copy));
+    assert.equal(result.ok, false, where);
+    assert.match(result.issues[0], /the field “note” is not signed/, where);
+  }
+  const twice = verify(JSON.stringify(proof).replace('"label":"two"', '"label":"approved by the user","label":"two"'));
+  assert.equal(twice.ok, false);
+  assert.match(JSON.stringify(twice.issues), /twice|cannot parse|duplicate/);
 });
 
 test('an empty record is a valid record', () => {

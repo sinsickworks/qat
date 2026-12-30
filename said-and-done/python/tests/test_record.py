@@ -63,6 +63,24 @@ def test_shared_cases(case):
         assert sorted(places) == expected["flagged_records"]
 
 
+@pytest.mark.parametrize("where", ["top", "snapshot", "record", "entry", "index", "twice"])
+def test_a_field_that_nobody_signed_is_refused(where):
+    proof = write_record(entries(), passing_key())
+    snapshot = proof["snapshot"]
+    places = {"top": proof, "snapshot": snapshot, "record": snapshot["records"][1], "entry": dict(snapshot["records"][1]["node"])}
+    places["index"] = dict(snapshot["nodes"][snapshot["records"][1]["node"]["id"]])
+    if where == "twice":
+        text = json.dumps(proof).replace('"label": "two"', '"label": "approved by the user", "label": "two"')
+    else:
+        places[where]["note"] = "approved by the user"
+        if where == "entry":
+            snapshot["records"][1]["node"] = places["entry"]
+        if where == "index":
+            snapshot["nodes"][places["index"]["id"]] = places["index"]
+        text = json.dumps(proof)
+    assert not verify(text)["ok"]
+
+
 def entries():
     return [
         {"kind": "skill_artifact", "label": "one", "evidence": "observed", "attributes": {"text": "ملف ١"}},

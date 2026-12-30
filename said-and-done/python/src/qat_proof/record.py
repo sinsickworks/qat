@@ -190,6 +190,19 @@ def _signed(public: str, digest: bytes, signature: str) -> bool:
     return True
 
 
+def read_record(text: str) -> Any:
+    """JSON, but a name that stands twice in one object is an error. Other readers keep the last one and say nothing."""
+
+    def once(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        found = dict(pairs)
+        if len(found) != len(pairs):
+            names = [name for name, _ in pairs]
+            raise ValueError(f"the field “{next(name for name in names if names.count(name) > 1)}” is there twice")
+        return found
+
+    return json.loads(text, object_pairs_hook=once)
+
+
 def check_record(proof: Any) -> list[str]:
     """What is wrong with a record. An empty list means that nothing was changed after signing."""
     try:
@@ -203,6 +216,7 @@ def _check(proof: dict[str, Any]) -> list[str]:
     fields = {"format", "issued_at_us", "ledger_public_key", "snapshot", "bundle_hash", "signature"}
     if missing := fields - proof.keys():
         return [f"this is not a QAT record: {', '.join(sorted(missing))} missing"]
+    issues += [f"the field “{name}” is not signed" for name in sorted(proof.keys() - fields)]
     public, snapshot = proof["ledger_public_key"], proof["snapshot"]
     if proof["format"] != FORMAT:
         issues.append(f"unexpected format {proof['format']!r}")

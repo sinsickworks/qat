@@ -8,6 +8,7 @@ import { RULES, compare, filesMentioned } from './compare.mjs';
 import { writeRecord } from './record.mjs';
 import { rustVerify } from './rust-verifier.mjs';
 import { difference, unreadDifference } from './snapshot.mjs';
+import { unsigned } from './unsigned.mjs';
 
 export const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
@@ -98,8 +99,9 @@ export function partsOf(proof) {
 }
 
 /**
- * Checks a record in two steps: the Rust verifier looks at signatures and
- * digests, then the comparison is made again from the record itself.
+ * Checks a record in three steps: the Rust verifier looks at signatures and
+ * digests, then no field may stand there that nobody signed, then the
+ * comparison is made again from the record itself.
  * @param {string} text @param {string} [publicKey]
  */
 export function verify(text, publicKey) {
@@ -115,6 +117,11 @@ export function verify(text, publicKey) {
     verifier: rust.verifier,
   };
   if (!rust.ok) return result;
+  for (const { entry, what } of unsigned(text)) {
+    result.ok = false;
+    result.issues.push(entry ? `entry ${entry}: ${what}` : what);
+    if (entry && !result.refused.includes(entry)) result.refused.push(entry);
+  }
   if (publicKey) {
     result.pinned = publicKey.trim().toLowerCase() === rust.ledger_public_key;
     if (!result.pinned) {

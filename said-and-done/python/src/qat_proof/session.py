@@ -15,7 +15,7 @@ from typing import Any
 
 from . import __version__
 from .compare import RULES, compare, files_mentioned
-from .record import Key, canonical, check_record, own_key, qat_home, write_record
+from .record import Key, canonical, check_record, own_key, qat_home, read_record, write_record
 from .show import contradictions, headline, table
 from .snapshot import Snapshot, difference, installed, snapshot
 
@@ -142,9 +142,9 @@ def parts_of(proof: dict[str, Any]) -> dict[str, Any] | None:
 def verify(text: str, public_key: str | None = None) -> dict[str, Any]:
     """Checks a record in two steps: signatures and digests, then the comparison once more from the record itself."""
     try:
-        proof = json.loads(text)
+        proof = read_record(text)
     except ValueError as error:
-        return {"ok": False, "issues": [f"this is not JSON: {error}"], "entries": 0, "key": None, "pinned": None, "recomputed": None}
+        return {"ok": False, "issues": [f"this is not a QAT record: {error}"], "entries": 0, "key": None, "pinned": None, "recomputed": None}
     issues = check_record(proof)
     found: dict[str, Any] = {"issues": issues, "pinned": None, "recomputed": None, "entries": 0, "key": None}
     if not issues:
