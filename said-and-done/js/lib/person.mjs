@@ -82,9 +82,20 @@ function of(origin, site) {
   }
 }
 
-/** Two sentences for a person who reads the record. */
+/** One sentence for a person who reads the record. */
 export function inWords({ said, by, why }, { says } = {}) {
   const word = said === 'yes' ? 'Yes' : 'No';
   if (by) return `${word}, signed by ${by}. The device checked who it was.`;
   return `${says ? `The log says ${says} said ${word.toLowerCase()}` : word}: ${why}.`;
+}
+
+/** All answers of a record in one or two sentences. Empty when nobody was asked. */
+export function tally(decisions) {
+  if (!decisions.length) return '';
+  const signed = decisions.filter(({ by }) => by);
+  const names = [...new Set(signed.map(({ by }) => by))].join(' and ');
+  const times = (count) => (count === 1 ? 'once' : count === 2 ? 'twice' : `${count} times`);
+  const open = decisions.length - signed.length;
+  if (!signed.length) return `A person was asked ${times(decisions.length)}. No answer has a human signature that you know.`;
+  return `A person was asked ${times(decisions.length)}. ${names} signed ${open ? `${signed.length} of ${decisions.length}` : decisions.length === 1 ? 'the answer' : 'every answer'}.${open ? ` ${open} without a human signature.` : ''}`;
 }

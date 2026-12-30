@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { byCodePoint, canonical, wellFormed } from './canonical.mjs';
 import { RULES, compare, filesMentioned } from './compare.mjs';
+import { whoSaid } from './person.mjs';
 import { writeRecord } from './record.mjs';
 import { rustVerify } from './rust-verifier.mjs';
 import { difference, unreadDifference } from './snapshot.mjs';
@@ -39,12 +40,13 @@ export function judge({ before, after, report, calls = [] }) {
 }
 
 /**
- * @param {{before: object, after: object, report: string|string[], job?: string, client: string, command?: string[]}} session
+ * @param {{before: object, after: object, report: string|string[], job?: string, client: string, command?: string[], decisions?: object[]}} session
+ *   `decisions`: what a person was asked and answered, from askPerson()
  * @param {ReturnType<typeof judge>} result
  * @param {{publicKey: string, sign: (digest: Buffer) => string}} key
  */
 export function toRecord(session, { changes, mentioned, comparison, installed }, key) {
-  const { before, after, report, job, client, command } = session;
+  const { before, after, report, job, client, command, decisions = [] } = session;
   const answers = [report].flat().filter(Boolean);
   const start = {
     schema: RULES,
@@ -81,6 +83,14 @@ export function toRecord(session, { changes, mentioned, comparison, installed },
         attributes: { ...comparison, mentioned },
         parents: [1, ...changes.map((_, index) => index + 2), last],
       },
+      // Without a signature it is only what a program says about a person.
+      ...decisions.map((decision) => ({
+        kind: 'operator_decision',
+        label: `${LABEL}decision`,
+        evidence: decision.signature ? 'observed' : 'inferred',
+        attributes: decision,
+        parents: [0],
+      })),
     ],
     key,
   );
@@ -95,16 +105,17 @@ export function partsOf(proof) {
   const [end] = all('end');
   const [comparison] = all('comparison');
   if (!start || !report || !end || !comparison) return null;
-  return { start, answers: report.answers, changes: all('change'), end, comparison };
+  return { start, answers: report.answers, changes: all('change'), end, comparison, decisions: all('decision') };
 }
 
 /**
  * Checks a record in three steps: the Rust verifier looks at signatures and
  * digests, then no field may stand there that nobody signed, then the
  * comparison is made again from the record itself.
- * @param {string} text @param {string} [publicKey]
+ * Who gave an answer is said by whoSaid(), for the people you know.
+ * @param {string} text @param {string} [publicKey] @param {import('./person.mjs').Person[]} [people]
  */
-export function verify(text, publicKey) {
+export function verify(text, publicKey, people = []) {
   const rust = rustVerify(text);
   const result = {
     ok: rust.ok,
@@ -113,6 +124,7 @@ export function verify(text, publicKey) {
     key: rust.ledger_public_key ?? null,
     pinned: null,
     recomputed: null,
+    decisions: [],
     issues: [...(rust.issues ?? []), ...(rust.errors ?? []).filter((issue) => !rust.issues?.includes(issue))],
     verifier: rust.verifier,
   };
@@ -130,6 +142,7 @@ export function verify(text, publicKey) {
     }
   }
   const parts = partsOf(JSON.parse(text));
+  if (parts) result.decisions = parts.decisions.map((decision) => ({ command: decision.question.command, ...whoSaid(decision, people) }));
   if (parts && parts.start.schema === RULES) {
     const { mentioned, ...recorded } = parts.comparison;
     result.recomputed = canonical(compare(parts.answers, parts.changes, mentioned)) === canonical(recorded);

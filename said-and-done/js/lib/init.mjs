@@ -17,9 +17,9 @@ const PACKAGE = fileURLToPath(new URL('..', import.meta.url));
 
 /** Claude Code, Codex and Gemini CLI: groups of handlers per event. */
 const grouped = (events, seconds, unit) => ({
-  put(settings, command) {
+  put(settings, command, more = []) {
     settings.hooks ??= {};
-    for (const event of events) {
+    for (const event of [...events, ...more]) {
       const handler = { type: 'command', command, timeout: (seconds[event] ?? seconds.other) * unit };
       settings.hooks[event] = [...(settings.hooks[event] ?? []), { hooks: [handler] }];
     }
@@ -68,7 +68,8 @@ export const AGENTS = {
   claude: {
     name: 'Claude Code',
     file: (base) => path.join(base, '.claude', 'settings.json'),
-    ...grouped(['SessionStart', 'UserPromptSubmit', 'Stop', 'SessionEnd'], { other: 60, UserPromptSubmit: 30, SessionEnd: 20 }, 1),
+    ...grouped(['SessionStart', 'UserPromptSubmit', 'Stop', 'SessionEnd'], { other: 60, UserPromptSubmit: 30, SessionEnd: 20, PermissionRequest: 360 }, 1),
+    sign: ['PermissionRequest'],
   },
   codex: {
     name: 'Codex',
@@ -148,7 +149,8 @@ export function init(name, flags, out = process.stdout) {
   const ask = flags.ask || agent.alwaysAsk;
   if (ask) command += ' --ask';
   if (flags.every) command += ' --every';
-  agent.put(state.settings, command);
+  if (flags.sign && !agent.sign) throw new Error(`${agent.name} cannot hand a permission to us yet. --sign works with Claude Code.`);
+  agent.put(state.settings, command, flags.sign ? agent.sign : []);
   writeSettings(file, state);
 
   const ink = inks(out);
@@ -158,6 +160,7 @@ export function init(name, flags, out = process.stdout) {
   say('done', ask
     ? `${agent.name} is asked to complete its report when something is missing, ${where}.`
     : `${agent.name} tells you after every answer what it left out, ${where}.`);
+  if (flags.sign) say('sign', 'When it needs a permission, a page opens and you answer with your finger, your face or your PIN. A no stops at once, signed or not. A yes counts only signed.');
   if (agent.after) say('first', agent.after);
   say('wrote', tilde(file));
   if (program) say('program', tilde(program));

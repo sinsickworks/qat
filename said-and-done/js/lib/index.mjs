@@ -1,4 +1,4 @@
-// For programs. The command line does the same with these five functions.
+// For programs. The command line does the same with these functions.
 //
 //   const before = snapshot(folder);
 //   … the agent works …
@@ -9,5 +9,7 @@
 
 export { compare, filesMentioned, RULES } from './compare.mjs';
 export { ownKey, passingKey } from './keys.mjs';
+export { askPerson } from './ask.mjs';
+export { inWords, whoSaid } from './person.mjs';
 export { judge, partsOf, toRecord, treeHash, verify } from './session.mjs';
 export { difference, snapshot, unreadDifference } from './snapshot.mjs';

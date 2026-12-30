@@ -9,7 +9,10 @@
 //
 // A hook must never stand in the way: whatever goes wrong here, the agent goes on.
 
+import crypto from 'node:crypto';
 import path from 'node:path';
+import { askPerson, me } from './ask.mjs';
+import { canonical } from './canonical.mjs';
 import { ownKey } from './keys.mjs';
 import { page } from './page.mjs';
 import { judge, toRecord } from './session.mjs';
@@ -66,7 +69,7 @@ export function hook(client, input, { ask = false, every = false } = {}) {
   }
   if (moment === 'end') {
     const result = judge({ before: state.start, after: now, report: state.reports, calls: callsSince(root, state.since) });
-    if (result.changes.length || state.reports.length) keep(client, id, state, now, result);
+    if (result.changes.length || state.reports.length || state.decisions?.length) keep(client, id, state, now, result);
     dropSession(client, id);
     return {};
   }
@@ -87,12 +90,54 @@ export function hook(client, input, { ask = false, every = false } = {}) {
   const whole = judge({ before: state.start, after: now, report: reports, calls: callsSince(root, state.since) });
   const next = { ...state, reports, turn: now, turnSince: time, words: [], again: null };
   saveSession(client, id, next);
-  if (!whole.changes.length && !turn.comparison.not_done.length) return {};
+  if (!whole.changes.length && !turn.comparison.not_done.length && !state.decisions?.length) return {};
   const file = keep(client, id, next, now, whole);
 
   const quiet = turn.comparison.verdict === 'all_said' || turn.comparison.verdict === 'no_change';
   if (quiet && !every) return {};
   return { systemMessage: message(turn, file) };
+}
+
+/**
+ * The agent program wants a permission. A person is asked on a page of this
+ * computer, and signs. A no stops at once, signed or not. A yes counts only
+ * signed. When nobody answers, the program asks in its own way.
+ */
+export async function permission(client, input) {
+  const id = input.session_id;
+  const state = loadSession(client, id);
+  const question = {
+    asked_at_us: Date.now() * 1000,
+    client,
+    command: asked(input),
+    folder: path.basename(path.resolve(state?.root ?? input.cwd ?? '.')),
+    input_sha256: crypto.createHash('sha256').update(whole(input.tool_input ?? {})).digest('hex'),
+    nonce: crypto.randomBytes(16).toString('hex'),
+    tool: String(input.tool_name),
+  };
+  const answer = await askPerson(question, { who: NAMES[client] ?? client });
+  if (!answer) return {};
+  const now = loadSession(client, id); // Read again: another hook may have written in the meantime.
+  if (now) saveSession(client, id, { ...now, decisions: [...(now.decisions ?? []), answer] });
+  const decision = answer.said === 'yes' ? { behavior: 'allow' } : { behavior: 'deny', message: 'A person said no to this on the QAT page.' };
+  return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision } };
+}
+
+const NAMES = { claude: 'Claude Code' };
+
+/** What the person reads. The digest beside it covers everything the tool would get. */
+function asked({ tool_name: tool, tool_input: given = {} }) {
+  const text = given.command ?? (given.file_path ? `${tool}: ${given.file_path}` : `${tool}: ${JSON.stringify(given)}`);
+  return String(text).slice(0, 2000);
+}
+
+/** Canonical JSON where that is possible; a tool may also take fractions. */
+function whole(value) {
+  try {
+    return canonical(value);
+  } catch {
+    return JSON.stringify(value);
+  }
 }
 
 function keep(client, id, state, after, result) {
@@ -103,10 +148,11 @@ function keep(client, id, state, after, result) {
     report: state.reports,
     job: (state.jobs ?? []).filter(Boolean).join('\n\n') || undefined,
     client,
+    decisions: state.decisions,
   };
   const record = JSON.stringify(toRecord(session, result, ownKey()), null, 1);
   writeWhole(file, `${record}\n`);
-  writeWhole(file.replace(/\.qat-proof$/, '.html'), page(record));
+  writeWhole(file.replace(/\.qat-proof$/, '.html'), page(record, [me()].filter(Boolean)));
   return file.replace(/\.qat-proof$/, '.html');
 }
 

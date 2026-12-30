@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { me } from './ask.mjs';
 import { demo } from './demo.mjs';
-import { hook } from './hook.mjs';
+import { hook, permission } from './hook.mjs';
 import { init, undo } from './init.mjs';
 import { between, serve } from './mcp.mjs';
 import { page } from './page.mjs';
+import { inWords, tally } from './person.mjs';
 import { contradictions, headline, inks, quote, table, wrap } from './show.mjs';
 import { print, readRecord, run } from './run.mjs';
 import { VERSION, partsOf, verify } from './session.mjs';
@@ -32,11 +34,15 @@ const HELP = `
   With init
     --here            for this project and everybody in it, not for you everywhere
     --ask             when something is missing, the agent is asked to say it
+    --sign            when it needs a permission, you are asked on a page and
+                      sign with your finger, your face or your PIN (Claude Code)
     --every           also speak when everything was said
 
   With verify
     --key <hex>       the public key you expect. Without it you only learn
                       that nothing was changed after signing.
+    --person <file>   whose signature counts as an answer of a person: a file
+                      like ~/.qat/person.json, received from that person
     --json            the result as JSON
 
   Rules, limits, source: https://github.com/Yousofalali/qat
@@ -47,7 +53,7 @@ function parse(args) {
   const cut = args.indexOf('--');
   const own = cut === -1 ? args : args.slice(0, cut);
   const parsed = { words: [], flags: {}, command: cut === -1 ? null : args.slice(cut + 1) };
-  const withValue = new Set(['out', 'key', 'look', 'skip', 'job', 'html', 'name', 'folder']);
+  const withValue = new Set(['out', 'key', 'look', 'skip', 'job', 'html', 'name', 'folder', 'person']);
   for (let i = 0; i < own.length; i++) {
     const match = /^--([a-z-]+)(?:=(.*))?$/.exec(own[i]);
     if (!match) {
@@ -94,9 +100,12 @@ export async function main(args) {
   }
 }
 
+/** Whose signature counts: the person you name, or the one of this computer. */
+const known = ({ person }) => (person ? [JSON.parse(fs.readFileSync(person, 'utf8'))].flat() : [me()].filter(Boolean));
+
 function check(file, flags) {
   if (!file) throw new Error('which file? npx qat-proof verify <file>');
-  const result = verify(readRecord(file), flags.key);
+  const result = verify(readRecord(file), flags.key, known(flags));
   if (flags.json) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     return result.ok ? 0 : 1;
@@ -113,6 +122,10 @@ function check(file, flags) {
   }
   say('signed', `${result.entries} entries. Nothing was changed after signing.`);
   if (result.recomputed) say('compared', 'Again, from the record itself. Same answer.');
+  if (result.decisions.length) {
+    say('asked', tally(result.decisions));
+    for (const { command, ...found } of result.decisions.slice(0, 12)) say('', `${command.length > 60 ? `${command.slice(0, 60)}…` : command}  ${found.by ? inWords(found) : ink.ember(inWords(found))}`);
+  }
   if (result.pinned) say('key', 'The one you expected.');
   else say('key', `${result.key}. You did not say whose key you expect, so this shows an unbroken record, not who made it.`);
   process.stdout.write('\n');
@@ -120,10 +133,11 @@ function check(file, flags) {
 }
 
 /** Reads one JSON object, gives one back. A mistake of ours must not stop the agent: it goes to standard error, with code 0. */
-function answerHook(client, flags) {
+async function answerHook(client, flags) {
   let answer = {};
   try {
-    answer = hook(client, JSON.parse(fs.readFileSync(0, 'utf8')), flags);
+    const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+    answer = input.hook_event_name === 'PermissionRequest' ? await permission(client, input) : hook(client, input, flags);
   } catch (error) {
     process.stderr.write(`qat-proof: ${error.message}\n`);
   }
@@ -140,7 +154,7 @@ function show(file, flags) {
     return 1;
   }
   if (flags.html) {
-    fs.writeFileSync(flags.html, page(text));
+    fs.writeFileSync(flags.html, page(text, known(flags)));
     process.stdout.write(`${path.resolve(flags.html)}\n`);
     return 0;
   }

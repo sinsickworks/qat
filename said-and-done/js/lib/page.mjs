@@ -3,6 +3,7 @@
 // The letters of the report are Newsreader (SIL Open Font License, see report-font.LICENSE.txt).
 
 import fs from 'node:fs';
+import { whoSaid } from './person.mjs';
 import { partsOf } from './session.mjs';
 import { contradictions, describe, files, leftOut, nameOf } from './show.mjs';
 
@@ -93,6 +94,7 @@ table{width:100%;border-collapse:collapse;margin:3rem 0 2.5rem;font-size:.9rem;f
 td{padding:.55rem .9rem .55rem 0;border-top:1px solid var(--line);vertical-align:top}
 td:first-child{white-space:nowrap;color:var(--quiet);width:5.5rem}td:last-child{padding-inline-end:0;color:var(--quiet)}
 tr.open td:first-child,tr.open td:nth-child(2){color:var(--ember)}
+.asked{margin:2rem 0 .5rem}
 footer{font-size:.875rem;border-top:1px solid var(--line);padding-top:1.25rem}
 footer p{margin:0 0 .6rem;max-width:40rem}
 @media (max-width:34rem){tr{display:block;border-top:1px solid var(--line);padding:.6rem 0}td{display:block;border:0;padding:0}}
@@ -101,10 +103,10 @@ footer p{margin:0 0 .6rem;max-width:40rem}
 
 const CLIENTS = { demo: 'the ten seconds', mcp: 'over MCP', claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI', cursor: 'Cursor' };
 
-/** @param {string} record the text of a .qat-proof */
-export function page(record) {
+/** @param {string} record the text of a .qat-proof @param {import('./person.mjs').Person[]} [people] whose signature counts */
+export function page(record, people = []) {
   const proof = JSON.parse(record);
-  const { start, answers, changes, end, comparison } = partsOf(proof);
+  const { start, answers, changes, end, comparison, decisions } = partsOf(proof);
   const said = [...comparison.said, ...comparison.hinted.map(({ path }) => path)];
   const last = answers.at(-1) ?? '';
   const left = missing({ comparison, changes });
@@ -145,6 +147,7 @@ ${jobs ? `<p class="job" dir="auto">${html(jobs.length > 600 ? `${jobs.slice(0, 
 ${answers.length > 1 ? `<details><summary>${answers.length - 1} earlier ${answers.length === 2 ? 'answer' : 'answers'}</summary>${answers.slice(0, -1).map((text) => readable(text, said)).join('<hr>')}</details>` : ''}
 ${against.length ? `<ul class="against">${against.map((line) => `<li>${html(line)}</li>`).join('')}</ul>` : ''}
 <table>${rows.join('')}</table>
+${decisions.length ? `<p class="asked">A no stops at once, signed or not. A yes counts only signed.</p><table>${decisions.map((one) => ({ one, found: whoSaid(one, people) })).map(({ one, found }) => `<tr${found.by ? '' : ' class="open"'}><td>${found.said}</td><td><code>${html(one.question.command)}</code></td><td>${html(found.by ? `signed by ${found.by}` : found.why)}</td></tr>`).join('')}</table>` : ''}
 <footer>
 <p>${files(start.files)} before, ${end.files} after.${end.not_read.length ? ` Not read: ${html(list(end.not_read.map(String)))}.` : ''}${(end.installed ?? []).map(({ folder, added, removed }) => ` ${html(folder)}: ${added} new, ${removed} gone.`).join('')}</p>
 <p>Seen: files and Git in this folder, and calls that went through our MCP recorder. Not seen: anything else that left this computer. A change you made yourself in the same minutes is in the list too.</p>
