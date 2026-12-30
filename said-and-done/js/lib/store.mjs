@@ -2,6 +2,7 @@
 //   records/   one signed record and one page per run or session
 //   seen/      digests of files already read, so that the next look is quick
 //   open/      the starting points of sessions that are still running
+//   calls/     tool calls that went through `qat-proof mcp -- <server>`: names and digests
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -46,6 +47,35 @@ export function look(root, options = {}) {
     // Without the memory the next look is slower. That is all.
   }
   return snap;
+}
+
+const callFile = (root) => path.join(folder('calls'), `${short(path.resolve(root))}.jsonl`);
+export const noteCall = (root, call) => fs.appendFileSync(callFile(root), `${JSON.stringify(call)}\n`, { mode: 0o600 });
+
+/** The calls since a moment, the same tool once with the number of times. What only reads is left out. */
+export function callsSince(root, since) {
+  let text;
+  try {
+    text = fs.readFileSync(callFile(root), 'utf8');
+  } catch {
+    return [];
+  }
+  const calls = new Map();
+  for (const line of text.split('\n')) {
+    if (!line) continue;
+    const { at, reads_only: readsOnly, ...call } = JSON.parse(line);
+    if (at < since || readsOnly) continue;
+    const key = `${call.call} ${call.change}`;
+    const seen = calls.get(key);
+    if (seen) {
+      seen.times++;
+      seen.asked_sha256.push(call.asked_sha256);
+      seen.answered_sha256.push(call.answered_sha256);
+    } else {
+      calls.set(key, { ...call, times: 1, asked_sha256: [call.asked_sha256], answered_sha256: [call.answered_sha256] });
+    }
+  }
+  return [...calls.values()];
 }
 
 export function recordFile(root, id) {

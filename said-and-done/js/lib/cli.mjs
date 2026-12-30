@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { demo } from './demo.mjs';
 import { hook } from './hook.mjs';
+import { init, undo } from './init.mjs';
+import { between, serve } from './mcp.mjs';
 import { page } from './page.mjs';
 import { contradictions, headline, inks, quote, table, wrap } from './show.mjs';
 import { print, readRecord, run } from './run.mjs';
@@ -12,6 +14,11 @@ const HELP = `
 
     npx qat-proof                          ten seconds, no agent needed
     npx qat-proof -- <command>             run an agent here, then compare
+    npx qat-proof init <agent>             compare after every answer, from now on
+                                           claude, codex, gemini or cursor
+    npx qat-proof undo <agent>             take it out again
+    npx qat-proof mcp                      an MCP server with one tool, check_report
+    npx qat-proof mcp -- <server>          stand before an MCP server and note its calls
     npx qat-proof verify <file>            check a record, offline
     npx qat-proof show <file>              read a record, with --html <file> as a page
 
@@ -21,6 +28,11 @@ const HELP = `
     --json            the result as JSON, on standard error
     --look <folder>   also read a folder that is only listed, such as node_modules
     --skip <folder>   leave a folder out
+
+  With init
+    --here            for this project and everybody in it, not for you everywhere
+    --ask             when something is missing, the agent is asked to say it
+    --every           also speak when everything was said
 
   With verify
     --key <hex>       the public key you expect. Without it you only learn
@@ -35,7 +47,7 @@ function parse(args) {
   const cut = args.indexOf('--');
   const own = cut === -1 ? args : args.slice(0, cut);
   const parsed = { words: [], flags: {}, command: cut === -1 ? null : args.slice(cut + 1) };
-  const withValue = new Set(['out', 'key', 'look', 'skip', 'job', 'html']);
+  const withValue = new Set(['out', 'key', 'look', 'skip', 'job', 'html', 'name', 'folder']);
   for (let i = 0; i < own.length; i++) {
     const match = /^--([a-z-]+)(?:=(.*))?$/.exec(own[i]);
     if (!match) {
@@ -58,6 +70,7 @@ export async function main(args) {
   if (args[0] === '-v' || args[0] === '--version') return void process.stdout.write(`${VERSION}\n`);
   if (args[0] === '-h' || args[0] === '--help' || args[0] === 'help') return void process.stdout.write(`${HELP}\n`);
   const { words, flags, command } = parse(args);
+  if (words[0] === 'mcp') return command?.length ? between(command, flags) : serve(flags);
   if (command) {
     if (!command.length) throw new Error('nothing to run after --');
     return run(command, { ...flags, options: { look: flags.look, skip: flags.skip } });
@@ -70,6 +83,10 @@ export async function main(args) {
       return check(words[1], flags);
     case 'show':
       return show(words[1], flags);
+    case 'init':
+      return init(words[1], flags);
+    case 'undo':
+      return undo(words[1], flags);
     case 'hook':
       return answerHook(words[1], flags);
     default:
@@ -135,7 +152,7 @@ function show(file, flags) {
   const say = (label, line) => process.stdout.write(`  ${ink.quiet(label.padEnd(8))}  ${wrap(line, ' '.repeat(12))}\n`);
   process.stdout.write('\n');
   if (parts.start.job) say('job', quote(parts.start.job));
-  say('says', parts.report ? quote(parts.report, 1200) : 'nothing');
+  say('says', parts.answers.length ? quote(parts.answers.at(-1), 1200) : 'nothing');
   print(result, null, process.stdout);
   return 0;
 }

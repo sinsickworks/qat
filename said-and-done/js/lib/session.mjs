@@ -28,22 +28,23 @@ export function treeHash(snapshot) {
 }
 
 /**
- * @param {{before: import('./snapshot.mjs').Snapshot, after: import('./snapshot.mjs').Snapshot, report: string}} session
+ * @param {{before: import('./snapshot.mjs').Snapshot, after: import('./snapshot.mjs').Snapshot, report: string|string[], calls?: object[]}} session
+ *   `calls`: tool calls that went out to other systems, from callsSince()
  */
-export function judge({ before, after, report }) {
-  const changes = difference(before, after);
+export function judge({ before, after, report, calls = [] }) {
+  const changes = [...difference(before, after), ...calls];
   const mentioned = filesMentioned(report, new Set([...before.files.keys(), ...after.files.keys()]));
   return { changes, mentioned, comparison: compare(report, changes, mentioned), installed: unreadDifference(before, after) };
 }
 
 /**
- * @param {{before: object, after: object, report: string, answers?: string[], job?: string, client: string, command?: string[]}} session
- *   `answers`: the messages that `report` is made of, joined with an empty line, when there was more than one
+ * @param {{before: object, after: object, report: string|string[], job?: string, client: string, command?: string[]}} session
  * @param {ReturnType<typeof judge>} result
  * @param {{publicKey: string, sign: (digest: Buffer) => string}} key
  */
 export function toRecord(session, { changes, mentioned, comparison, installed }, key) {
-  const { before, after, report, answers = report ? [report] : [], job, client, command } = session;
+  const { before, after, report, job, client, command } = session;
+  const answers = [report].flat().filter(Boolean);
   const start = {
     schema: RULES,
     program: `qat-proof ${VERSION}`,
@@ -93,7 +94,7 @@ export function partsOf(proof) {
   const [end] = all('end');
   const [comparison] = all('comparison');
   if (!start || !report || !end || !comparison) return null;
-  return { start, answers: report.answers, report: report.answers.join('\n\n'), changes: all('change'), end, comparison };
+  return { start, answers: report.answers, changes: all('change'), end, comparison };
 }
 
 /**
@@ -124,7 +125,7 @@ export function verify(text, publicKey) {
   const parts = partsOf(JSON.parse(text));
   if (parts && parts.start.schema === RULES) {
     const { mentioned, ...recorded } = parts.comparison;
-    result.recomputed = canonical(compare(parts.report, parts.changes, mentioned)) === canonical(recorded);
+    result.recomputed = canonical(compare(parts.answers, parts.changes, mentioned)) === canonical(recorded);
     if (!result.recomputed) {
       result.ok = false;
       result.issues.push('the comparison in the record is not what the rules give for this report and these changes');

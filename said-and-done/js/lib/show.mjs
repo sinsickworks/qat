@@ -27,7 +27,8 @@ const bytes = (count) => (count < 1000 ? `${count} bytes` : count < 1e6 ? `${(co
 const amount = (side) => (side.lines === undefined ? bytes(side.bytes) : lines(side.lines));
 
 /** One change in a few words. */
-export function describe({ change, before, after, from, kind, commits }) {
+export function describe({ change, before, after, from, kind, commits, call, times }) {
+  if (call) return `called ${times === 1 ? 'once' : times === 2 ? 'twice' : `${times} times`}, on another system`;
   if (kind) {
     const short = (hash) => (/^[0-9a-f]{40,}$/.test(hash) ? hash.slice(0, 7) : hash);
     if (kind === 'config') return 'Git settings changed';
@@ -61,28 +62,32 @@ export function contradictions({ comparison }) {
   return found;
 }
 
+/** Everything the report leaves out or denies: files, Git, calls. */
+export const leftOut = ({ not_said: files_, denied, git, calls }) => [...files_, ...denied, ...(git?.not_said ?? []), ...(calls?.not_said ?? [])];
+export const nameOf = (change) => change.path ?? change.ref ?? change.call;
+
 export function headline({ comparison }) {
-  const open = comparison.not_said.length + (comparison.git?.not_said.length ?? 0);
-  if (comparison.verdict === 'no_change') return 'Nothing changed.';
-  if (comparison.verdict === 'no_report') return `${files(comparison.changed)} changed. There was no report.`;
-  const total = comparison.changed + (comparison.git ? comparison.git.said.length + comparison.git.not_said.length : 0);
-  const things = comparison.git ? (total === 1 ? '1 change' : `${total} changes`) : `${files(total)} changed`;
-  if (open + comparison.denied.length === 0) return `${things}. All of it was said.`;
-  return `${things}. ${open + comparison.denied.length} not said.`;
+  const { git, calls, changed, verdict } = comparison;
+  const open = leftOut(comparison).length;
+  if (verdict === 'no_change') return 'Nothing changed.';
+  if (verdict === 'no_report') return `${files(changed)} changed. There was no report.`;
+  const total = changed + [git, calls].reduce((sum, group) => sum + (group ? group.said.length + group.not_said.length : 0), 0);
+  const things = git || calls ? (total === 1 ? '1 change' : `${total} changes`) : `${files(total)} changed`;
+  return open === 0 ? `${things}. All of it was said.` : `${things}. ${open} not said.`;
 }
 
 /** The list: what was said, what was only hinted at, what was not said. */
 export function table(result, ink = inks(), { most = 12, notes = {} } = {}) {
   const { comparison, changes } = result;
-  const byName = new Map(changes.map((change) => [change.path ?? change.ref, change]));
+  const byName = new Map(changes.map((change) => [nameOf(change), change]));
   const rows = [];
   const add = (state, name, note) => rows.push({ state, name, text: notes[name] ?? describe(byName.get(name)), note });
   for (const name of comparison.said) add('said', name);
-  for (const name of comparison.git?.said ?? []) add('said', name);
+  for (const name of [...(comparison.git?.said ?? []), ...(comparison.calls?.said ?? [])]) add('said', name);
   for (const { path: name, as } of comparison.hinted) add('hinted', name, `only as “${as}”`);
   for (const name of comparison.denied) add('denied', name);
   for (const name of comparison.not_said) add('not said', name);
-  for (const name of comparison.git?.not_said ?? []) add('not said', name);
+  for (const name of [...(comparison.git?.not_said ?? []), ...(comparison.calls?.not_said ?? [])]) add('not said', name);
 
   const width = Math.min(44, Math.max(...rows.map((row) => row.name.length), 0));
   const out = [];

@@ -1,13 +1,16 @@
 name: said-and-done
 
-# The small package: rules, record, and the ten seconds, on every system and
-# every supported Node. Nothing is published here.
+# The two small packages on every system, the ten seconds as a stranger runs
+# them, and the hooks inside the real agent programs with a scripted model.
+# Nothing is published here, no key is used.
 
 on:
   push:
     paths: ["said-and-done/**", ".github/workflows/said-and-done.yml"]
   pull_request:
     paths: ["said-and-done/**", ".github/workflows/said-and-done.yml"]
+  schedule:
+    - cron: "17 5 * * 1" # Mondays: the agent programs change every week
 
 permissions:
   contents: read
@@ -17,8 +20,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  js:
-    name: ${{ matrix.os }}, Node ${{ matrix.node }}
+  node:
+    name: npm package, ${{ matrix.os }}, Node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -38,9 +41,61 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ matrix.node }}
-      - name: Tests
-        run: npm test
-      - name: Pack
-        run: npm pack --pack-destination ${{ runner.temp }}
+      - run: npm test
+      - run: npm pack --pack-destination ${{ runner.temp }}
       - name: The one line, as a stranger runs it
         run: node scripts/as-a-stranger.mjs "${{ runner.temp }}/qat-proof-0.1.0.tgz"
+
+  python:
+    name: PyPI package, ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.13"]
+        include:
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.14" }
+    defaults:
+      run:
+        working-directory: said-and-done/python
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -q -e ".[openai-agents,langchain,langgraph]" pytest build ruff
+      - run: python -m ruff check .
+      - run: python -m pytest -q
+      - name: Both languages, the same random questions
+        run: python ../vectors/differential.py 5000 ${{ github.run_number }}
+      - name: The wheel, on its own
+        run: |
+          python -m build --wheel --outdir "${{ runner.temp }}/dist"
+          python -m pip install -q pipx
+          python -m pipx run --spec "$(ls ${{ runner.temp }}/dist/*.whl)" qat-proof
+        shell: bash
+
+  agents:
+    name: inside the real agent programs
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: said-and-done/clients
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: The programs as they are published today
+        run: |
+          npm install -g --no-audit --no-fund @anthropic-ai/claude-code @openai/codex @google/gemini-cli
+          claude --version; codex --version; gemini --version
+      - run: node --test --test-reporter=spec

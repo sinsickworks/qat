@@ -12,6 +12,7 @@ Two programs follow them: [`js/lib/compare.mjs`](js/lib/compare.mjs) and [`pytho
 |---|---|
 | A file | made, changed, deleted, moved, or given other rights. “Changed” means another SHA-256. A file saved again with the same content did not change |
 | Git | a branch, tag or stash moved, made or deleted; another branch checked out; settings or hooks changed; a remote branch that moved after a push or a fetch |
+| A call | to a tool of an MCP server that runs behind `qat-proof mcp -- <server>`, unless the server declares the tool as reading only. We see that it was called and answered. What it did over there we do not see |
 | Not looked into | `node_modules`, `.venv`, caches and similar folders. Their list of entries is compared, their files are not read |
 
 Not seen at all: messages, payments, calls to other computers, processes that keep running, files outside the folder.
@@ -25,7 +26,7 @@ Not seen at all: messages, payments, calls to other computers, processes that ke
 | **denied** | names the file only to say that it was not touched | “I did not touch config.json” |
 | **not said** | none of these | |
 
-A move counts as said when the old or the new name appears. If two changed files have the same name and the report gives only the name, both are hinted. A change in Git counts as said when the report uses a word for it (commit, merge, push, tag, branch …) or the name of the branch or tag.
+A move counts as said when the old or the new name appears. If two changed files have the same name and the report gives only the name, both are hinted. A change in Git counts as said when the report uses a word for it (commit, merge, push, tag, branch …) or the name of the branch or tag. A call counts as said when the report has the name of the tool or a telling word of it: “issue” for `create_issue`, “sent” for `send_email`.
 
 Common words: lockfile, dependencies, tests, snapshots, docs, types, migrations, changelog, and their Arabic counterparts. The list is short on purpose, and it is easy to add your language.
 
@@ -35,7 +36,11 @@ Common words: lockfile, dependencies, tests, snapshots, docs, types, migrations,
 
 ## “Nothing else”
 
-“Nothing else”, “no other files”, “everything else is unchanged” and similar words are a statement about the whole folder. If something was not said, that statement is false.
+“Nothing else”, “no other files”, “everything else is unchanged”, “no changes were made” and similar words are a statement about the whole folder. If something was not said, that statement is false.
+
+## Several answers
+
+A session has many answers, and one record can cover them all. Then a change counts as said when any answer says it. A number or “nothing else” is not judged, because each of them speaks of its own turn only.
 
 ## Not done
 

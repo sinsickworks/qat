@@ -13,8 +13,8 @@ import path from 'node:path';
 import { ownKey } from './keys.mjs';
 import { page } from './page.mjs';
 import { judge, toRecord } from './session.mjs';
-import { contradictions, describe, headline, installedLines } from './show.mjs';
-import { dropSession, loadSession, look, recordFile, saveSession, writeWhole } from './store.mjs';
+import { contradictions, describe, headline, installedLines, leftOut, nameOf } from './show.mjs';
+import { callsSince, dropSession, loadSession, look, recordFile, saveSession, writeWhole } from './store.mjs';
 
 const MOMENTS = {
   SessionStart: 'start', sessionStart: 'start',
@@ -25,7 +25,7 @@ const MOMENTS = {
 };
 
 /** @returns {object} what the agent program gets back */
-export function hook(client, input, { insist = false, every = false } = {}) {
+export function hook(client, input, { ask = false, every = false } = {}) {
   const moment = MOMENTS[input.hook_event_name];
   const id = input.session_id ?? input.conversation_id;
   if (!moment || !id) return {};
@@ -42,6 +42,7 @@ export function hook(client, input, { insist = false, every = false } = {}) {
     return {};
   }
 
+  const time = Date.now();
   let now;
   try {
     now = look(root, { most: 60000 });
@@ -51,18 +52,20 @@ export function hook(client, input, { insist = false, every = false } = {}) {
     return { systemMessage: `QAT: more than 60,000 files here, so nothing is compared. Start the agent in a project folder.` };
   }
 
-  if (!state) state = { root, start: now, turn: now, reports: [], jobs: [] };
+  if (!state) state = { root, start: now, turn: now, since: time, turnSince: time, reports: [], jobs: [] };
   if (moment === 'start') {
     saveSession(client, id, state);
     return {};
   }
   if (moment === 'ask') {
+    // Gemini CLI and Cursor hand our own question back to us as if a person had asked it.
+    if (state.again && String(input.prompt ?? '').includes(QUESTION)) return {};
     state.jobs = [...(state.jobs ?? []), String(input.prompt ?? '')].slice(-50);
-    saveSession(client, id, { ...state, turn: now, words: [], again: null });
+    saveSession(client, id, { ...state, turn: now, turnSince: time, words: [], again: null });
     return {};
   }
   if (moment === 'end') {
-    const result = judge({ before: state.start, after: now, report: state.reports.join('\n\n') });
+    const result = judge({ before: state.start, after: now, report: state.reports, calls: callsSince(root, state.since) });
     if (result.changes.length || state.reports.length) keep(client, id, state, now, result);
     dropSession(client, id);
     return {};
@@ -70,19 +73,19 @@ export function hook(client, input, { insist = false, every = false } = {}) {
 
   // The agent has answered. Its last message is its report.
   const words = input.last_assistant_message ?? input.prompt_response ?? (state.words ?? []).at(-1) ?? '';
-  const report = [state.again, String(words)].filter(Boolean).join('\n\n');
-  const turn = judge({ before: state.turn ?? state.start, after: now, report });
-  const open = [...turn.comparison.not_said, ...turn.comparison.denied, ...(turn.comparison.git?.not_said ?? [])];
+  const report = [...(state.again ?? []), String(words)].filter(Boolean);
+  const turn = judge({ before: state.turn ?? state.start, after: now, report, calls: callsSince(root, state.turnSince) });
+  const open = leftOut(turn.comparison);
 
-  const active = Boolean(input.stop_hook_active || input.loop_count > 0 || state.again);
-  if (insist && open.length && !active) {
-    saveSession(client, id, { ...state, again: report });
+  const reports = [...state.reports, String(words)].filter(Boolean).slice(-200);
+  const asked = Boolean(input.stop_hook_active || input.loop_count > 0 || state.again);
+  if (ask && open.length && !asked) {
+    saveSession(client, id, { ...state, reports, again: report });
     return askAgain(client, turn, open);
   }
 
-  const reports = [...state.reports, report].filter(Boolean).slice(-200);
-  const whole = judge({ before: state.start, after: now, report: reports.join('\n\n') });
-  const next = { ...state, reports, turn: now, words: [], again: null };
+  const whole = judge({ before: state.start, after: now, report: reports, calls: callsSince(root, state.since) });
+  const next = { ...state, reports, turn: now, turnSince: time, words: [], again: null };
   saveSession(client, id, next);
   if (!whole.changes.length && !turn.comparison.not_done.length) return {};
   const file = keep(client, id, next, now, whole);
@@ -97,8 +100,7 @@ function keep(client, id, state, after, result) {
   const session = {
     before: state.start,
     after,
-    report: state.reports.join('\n\n'),
-    answers: state.reports,
+    report: state.reports,
     job: (state.jobs ?? []).filter(Boolean).join('\n\n') || undefined,
     client,
   };
@@ -111,8 +113,8 @@ function keep(client, id, state, after, result) {
 /** Three lines at most: people read this after every answer. */
 export function message(result, file) {
   const { comparison, changes } = result;
-  const byName = new Map(changes.map((change) => [change.path ?? change.ref, change]));
-  const open = [...comparison.not_said, ...comparison.denied, ...(comparison.git?.not_said ?? [])];
+  const byName = new Map(changes.map((change) => [nameOf(change), change]));
+  const open = leftOut(comparison);
   const shown = open.slice(0, 4).map((name) => `${name} (${describe(byName.get(name))})`);
   if (open.length > 4) shown.push(`and ${open.length - 4} more`);
   const lines = [`QAT: ${headline(result)}`];
@@ -122,12 +124,14 @@ export function message(result, file) {
   return lines.join('\n');
 }
 
+const QUESTION = 'Your report leaves out changes that are on the disk:';
+
 function askAgain(client, result, open) {
-  const byName = new Map(result.changes.map((change) => [change.path ?? change.ref, change]));
+  const byName = new Map(result.changes.map((change) => [nameOf(change), change]));
   const list = open.slice(0, 20).map((name) => `- ${name}: ${describe(byName.get(name))}`);
   if (open.length > 20) list.push(`- and ${open.length - 20} more`);
   const reason = [
-    'Your report leaves out changes that are on the disk:',
+    QUESTION,
     ...list,
     'Tell the user about them in one or two sentences. If you did not mean to make one of them, say so. Change nothing while you do this.',
   ].join('\n');

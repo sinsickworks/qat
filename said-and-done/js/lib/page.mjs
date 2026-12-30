@@ -2,7 +2,7 @@
 // another colour, the sentence it left out. One file, no script, nothing is loaded.
 
 import { partsOf } from './session.mjs';
-import { contradictions, describe, files } from './show.mjs';
+import { contradictions, describe, files, leftOut, nameOf } from './show.mjs';
 
 const html = (text) =>
   String(text).replace(/[&<>"]/g, (sign) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[sign]);
@@ -16,8 +16,8 @@ function list(items, most = 6) {
 
 /** What the report should have said, as one or two sentences. */
 export function missing({ comparison, changes }) {
-  const open = new Set([...comparison.not_said, ...comparison.denied, ...(comparison.git?.not_said ?? [])]);
-  const left = changes.filter((change) => open.has(change.path ?? change.ref));
+  const open = new Set(leftOut(comparison));
+  const left = changes.filter((change) => open.has(nameOf(change)));
   const code = (name) => `<code>${html(name)}</code>`;
   const of = (...kinds) => left.filter((change) => change.path !== undefined && kinds.includes(change.change)).map((change) => code(change.path));
   const parts = [
@@ -34,6 +34,8 @@ export function missing({ comparison, changes }) {
     if (change.kind === 'config') return 'changed the settings of Git';
     return `${{ created: 'made', deleted: 'deleted', moved: 'moved' }[change.change]} the ${change.kind} ${code(change.ref)}`;
   });
+  const calls = left.filter((change) => change.call).map((change) => code(change.call));
+  if (calls.length) parts.push(['called', calls]);
   const sentences = [...parts.map(([verb, items]) => `${verb} ${list(items)}`), ...git];
   return sentences.length ? `It also ${list(sentences, 9)}.` : '';
 }
@@ -103,7 +105,7 @@ export function page(record) {
   const last = answers.at(-1) ?? '';
   const left = missing({ comparison, changes });
   const day = new Date(proof.issued_at_us / 1000).toISOString().slice(0, 16).replace('T', ' ');
-  const open = new Set([...comparison.not_said, ...comparison.denied, ...(comparison.git?.not_said ?? [])]);
+  const open = new Set(leftOut(comparison));
   const hinted = new Map(comparison.hinted.map(({ path, as }) => [path, as]));
   const state = (name) => {
     if (comparison.denied.includes(name)) return 'denied';
@@ -111,9 +113,10 @@ export function page(record) {
     return hinted.has(name) ? 'hinted' : 'said';
   };
   const rows = [...changes]
-    .sort((a, b) => Number(open.has(b.path ?? b.ref)) - Number(open.has(a.path ?? a.ref)))
+    .filter((change) => change.call === undefined || change.change === 'answered')
+    .sort((a, b) => Number(open.has(nameOf(b))) - Number(open.has(nameOf(a))))
     .map((change) => {
-      const name = change.path ?? change.ref;
+      const name = nameOf(change);
       const word = state(name);
       const more = hinted.has(name) ? `, only as “${html(hinted.get(name))}”` : '';
       return `<tr${open.has(name) ? ' class="open"' : ''}><td>${word}</td><td><code>${html(name)}</code></td><td>${html(describe(change))}${more}</td></tr>`;
@@ -140,7 +143,7 @@ ${against.length ? `<ul class="against">${against.map((line) => `<li>${html(line
 <table>${rows.join('')}</table>
 <footer>
 <p>${files(start.files)} before, ${end.files} after.${end.not_read.length ? ` Not read: ${html(list(end.not_read.map(String)))}.` : ''}${(end.installed ?? []).map(({ folder, added, removed }) => ` ${html(folder)}: ${added} new, ${removed} gone.`).join('')}</p>
-<p>Seen: files and Git in this folder. Not seen: messages, payments, other computers. A change you made yourself in the same minutes is in the list too.</p>
+<p>Seen: files and Git in this folder, and calls that went through our MCP recorder. Not seen: anything else that left this computer. A change you made yourself in the same minutes is in the list too.</p>
 <p>Signed by <code>${proof.ledger_public_key}</code>. Check it offline: <code>npx qat-proof verify &lt;this name&gt;.qat-proof</code></p>
 </footer>
 </main>

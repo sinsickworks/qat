@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { qatHome } from './keys.mjs';
 
 /** Folders that are listed but not read. `--look <name>` reads one anyway. */
 export const UNREAD = new Set([
@@ -34,6 +35,7 @@ export function snapshot(root, { known, look = [], skip = [], most = Infinity } 
   const files = new Map();
   const unread = new Map();
   const problems = [];
+  const ours = path.resolve(qatHome());
   const folders = [''];
   while (folders.length) {
     const folder = folders.pop();
@@ -48,6 +50,7 @@ export function snapshot(root, { known, look = [], skip = [], most = Infinity } 
       const relative = folder ? `${folder}/${entry.name}` : entry.name;
       if (entry.name === '.git' || skip.includes(entry.name) || skip.includes(relative)) continue;
       if (entry.isDirectory()) {
+        if (path.resolve(root, relative) === ours) continue; // our own notes
         if (!look.includes(entry.name) && (UNREAD.has(entry.name) || isBuildFolder(root, relative, entry.name))) {
           unread.set(relative, namesIn(path.join(root, relative)));
         } else {

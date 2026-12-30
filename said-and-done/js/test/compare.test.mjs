@@ -6,6 +6,7 @@ import { RULES, compare, filesMentioned } from '../lib/compare.mjs';
 const { rules, cases } = JSON.parse(fs.readFileSync(new URL('../../vectors/cases.json', import.meta.url), 'utf8'));
 
 function change(text) {
+  if (text.startsWith('call:')) return { call: text.slice(5), change: 'answered', times: 1 };
   if (text.startsWith('git:')) {
     const [, kind, ref] = text.split(':');
     return { ref, kind, change: 'moved' };

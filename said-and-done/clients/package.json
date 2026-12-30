@@ -1,0 +1,14 @@
+{
+  "name": "said-and-done-clients",
+  "private": true,
+  "type": "module",
+  "description": "Tests with the real programs. Nothing here is published.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@modelcontextprotocol/server-filesystem": "2.6.0"
+  }
+}
