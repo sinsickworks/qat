@@ -84,6 +84,47 @@ class CrashAfterSendTransport:
         raise SimulatedCrash("crash after HTTP send, before dispatch receipt persists")
 
 
+class CrashBeforeSendTransport:
+    def __init__(self, inner):
+        self.inner = inner
+
+    def observe(self, *args, **kwargs):
+        return self.inner.observe(*args, **kwargs)
+
+    def lookup_by_key(self, *args, **kwargs):
+        return self.inner.lookup_by_key(*args, **kwargs)
+
+    def post_effect(self, headers, body):
+        raise SimulatedCrash("crash before HTTP POST send, after in-flight persists")
+
+
+class LookupRecordingTransport:
+    """Record the key-lookup responses reconcile already requests."""
+
+    def __init__(self, inner):
+        self.inner = inner
+        self.lookups = []
+
+    def observe(self, *args, **kwargs):
+        return self.inner.observe(*args, **kwargs)
+
+    def lookup_by_key(self, idempotency_key):
+        response = self.inner.lookup_by_key(idempotency_key)
+        data = response.json_or_none() if response.status == 200 else None
+        data = data if isinstance(data, dict) else {}
+        self.lookups.append(
+            {
+                "status": response.status,
+                "found": data.get("found"),
+                "effect": data.get("effect"),
+            }
+        )
+        return response
+
+    def post_effect(self, headers, body):
+        return self.inner.post_effect(headers, body)
+
+
 class RaceTransport:
     """After the first independent observe (pre-state), inject another writer."""
 
@@ -512,6 +553,194 @@ class AdapterIntegrationTests(unittest.TestCase):
         self.assertEqual(result["evidence"]["expected_anchor"], ours["causal_anchor"])
         self.assertEqual(result["evidence"]["observed_anchor"], theirs["causal_anchor"])
         self.assertNotEqual(ours["causal_anchor"], theirs["causal_anchor"])
+
+    def test_lookup_outage_recovers_found_write_not_current_attribution(self):
+        payload_x = {"message": "synthetic-blue"}
+        inner = HttpTransport(self.mock.base_url, timeout=1.0)
+        crashing = CrashAfterSendTransport(inner)
+        writer_a = RemoteEffectAdapter(
+            self.state_dir, transport=crashing, timeout=1.0
+        )
+        action_id, approval_id, _ = self.prepare_approved(
+            adapter=writer_a, payload=payload_x
+        )
+
+        # A writes X (HTTP 201) and exits before the receipt is persisted.
+        with self.assertRaises(SimulatedCrash):
+            writer_a.dispatch(action_id, approval_id)
+        self.assertEqual(crashing.response_status, 201)
+        durable = self.adapter.status(action_id)
+        self.assertEqual(durable["status"], "in_flight")
+        self.assertIsNone(durable["dispatch_receipt"])
+        self.assertEqual(self.mock.post_count, 1)
+        self.assertEqual(self.mock.effect_count, 1)
+        effect_a = self.mock.effects_history[0]
+        self.assertEqual(effect_a["action_id"], action_id)
+
+        # B writes X afterwards, so the current version is B's at sequence 2.
+        effect_b = self.mock.concurrent_write(
+            "fixture", "item-001", payload_x, writer="writer-b"
+        )
+        self.assertEqual(effect_b["sequence"], 2)
+        self.assertEqual(self.mock.post_count, 1)
+
+        lookup_transport = LookupRecordingTransport(
+            HttpTransport(self.mock.base_url, timeout=1.0)
+        )
+        recovered = RemoteEffectAdapter(
+            self.state_dir, transport=lookup_transport, timeout=1.0
+        )
+
+        # First key lookup returns 503; that attempt answers neither question.
+        self.mock.arm_fault("fail_lookup", status=503)
+        posts_before = self.mock.post_count
+        failed = recovered.reconcile(action_id)
+        self.assertEqual(failed["outcome"], "unknown")
+        self.assertEqual(failed["postcondition_result"], "indeterminate")
+        self.assertEqual(failed["label"], "reconcile_lookup_failed")
+        self.assertEqual(failed["status"], "unknown_pending_reconcile")
+        self.assertTrue(failed["needs_reconcile"])
+        self.assertIsNone(failed["freshness_basis"])
+        self.assertIn("503", failed["evidence"]["lookup_error"])
+        self.assertNotIn("lookup_found", failed["evidence"])
+        self.assertIsNone(failed.get("effect"))
+        self.assertEqual(lookup_transport.lookups[0]["status"], 503)
+        self.assertEqual(self.mock.lookup_count, 1)
+        self.assertEqual(self.mock.post_count, posts_before)
+
+        # Next reconcile recovers once the lookup outage clears.
+        result = recovered.reconcile(action_id)
+
+        # (a) Did the provider record A's write? Key lookup says found.
+        self.assertEqual(lookup_transport.lookups[-1]["status"], 200)
+        self.assertIs(lookup_transport.lookups[-1]["found"], True)
+        self.assertEqual(lookup_transport.lookups[-1]["effect"], effect_a)
+        self.assertEqual(result["effect"]["effect_id"], effect_a["effect_id"])
+        self.assertEqual(result["effect"]["action_id"], action_id)
+
+        # (b) Does the current version belong to A? No, it is B's version.
+        current = self.mock.state_snapshot("fixture", "item-001")
+        self.assertEqual(current["effect_id"], effect_b["effect_id"])
+        self.assertEqual(current["causal_anchor"], effect_b["causal_anchor"])
+        self.assertNotEqual(current["action_id"], action_id)
+        self.assertEqual(current["content_hash"], payload_digest(payload_x))
+        self.assertEqual(current["sequence"], 2)
+        self.assertEqual(result["outcome"], "unknown")
+        self.assertEqual(result["postcondition_result"], "indeterminate")
+        self.assertEqual(result["label"], "effect_observed_unattributed")
+        self.assertEqual(result["attribution"], "effect_observed_unattributed")
+        self.assertEqual(
+            result["evidence"]["expected_anchor"], effect_a["causal_anchor"]
+        )
+        self.assertEqual(
+            result["evidence"]["observed_anchor"], effect_b["causal_anchor"]
+        )
+        self.assertEqual(result["evidence"]["expected_action_id"], action_id)
+        self.assertEqual(
+            result["evidence"]["observed_action_id"], current["action_id"]
+        )
+        self.assertNotEqual(
+            result["evidence"]["observed_action_id"], action_id
+        )
+
+        # Zero extra POSTs across both reconciliations.
+        self.assertEqual(self.mock.post_count, posts_before)
+        self.assertEqual(self.mock.lookup_count, 2)
+        self.assertEqual(self.mock.effect_count, 2)
+
+    def test_lookup_outage_recovers_absent_write_not_current_attribution(self):
+        payload_x = {"message": "synthetic-blue"}
+        payload_y = {"message": "synthetic-orange"}
+        inner = HttpTransport(self.mock.base_url, timeout=1.0)
+        writer_a = RemoteEffectAdapter(
+            self.state_dir,
+            transport=CrashBeforeSendTransport(inner),
+            timeout=1.0,
+        )
+        action_id, approval_id, _ = self.prepare_approved(
+            adapter=writer_a, payload=payload_x
+        )
+
+        # A persists in-flight and exits before POST; the server gets nothing.
+        with self.assertRaises(SimulatedCrash):
+            writer_a.dispatch(action_id, approval_id)
+        durable = self.adapter.status(action_id)
+        self.assertEqual(durable["status"], "in_flight")
+        self.assertIsNone(durable["dispatch_receipt"])
+        self.assertEqual(self.mock.post_count, 0)
+        self.assertEqual(self.mock.effect_count, 0)
+
+        # B writes Y then X, leaving X at sequence 2 with B's anchor.
+        effect_b_y = self.mock.concurrent_write(
+            "fixture", "item-001", payload_y, writer="writer-b"
+        )
+        effect_b_x = self.mock.concurrent_write(
+            "fixture", "item-001", payload_x, writer="writer-b"
+        )
+        self.assertEqual(effect_b_y["sequence"], 1)
+        self.assertEqual(effect_b_x["sequence"], 2)
+        self.assertEqual(self.mock.post_count, 0)
+
+        lookup_transport = LookupRecordingTransport(
+            HttpTransport(self.mock.base_url, timeout=1.0)
+        )
+        recovered = RemoteEffectAdapter(
+            self.state_dir, transport=lookup_transport, timeout=1.0
+        )
+
+        # First key lookup returns 503; that attempt answers neither question.
+        self.mock.arm_fault("fail_lookup", status=503)
+        posts_before = self.mock.post_count
+        failed = recovered.reconcile(action_id)
+        self.assertEqual(failed["outcome"], "unknown")
+        self.assertEqual(failed["postcondition_result"], "indeterminate")
+        self.assertEqual(failed["label"], "reconcile_lookup_failed")
+        self.assertEqual(failed["status"], "unknown_pending_reconcile")
+        self.assertTrue(failed["needs_reconcile"])
+        self.assertIsNone(failed["freshness_basis"])
+        self.assertIn("503", failed["evidence"]["lookup_error"])
+        self.assertNotIn("lookup_found", failed["evidence"])
+        self.assertIsNone(failed.get("effect"))
+        self.assertEqual(lookup_transport.lookups[0]["status"], 503)
+        self.assertEqual(self.mock.lookup_count, 1)
+        self.assertEqual(self.mock.post_count, posts_before)
+
+        # Next reconcile recovers once the lookup outage clears.
+        result = recovered.reconcile(action_id)
+
+        # (a) Did the provider record A's write? Key lookup says absent.
+        self.assertEqual(lookup_transport.lookups[-1]["status"], 200)
+        self.assertIs(lookup_transport.lookups[-1]["found"], False)
+        self.assertIsNone(lookup_transport.lookups[-1]["effect"])
+        self.assertFalse(result["evidence"]["lookup_found"])
+        self.assertIsNone(result.get("effect"))
+
+        # (b) Does the current version belong to A? No, it is B's version.
+        current = self.mock.state_snapshot("fixture", "item-001")
+        self.assertEqual(current["effect_id"], effect_b_x["effect_id"])
+        self.assertEqual(current["causal_anchor"], effect_b_x["causal_anchor"])
+        self.assertNotEqual(current["action_id"], action_id)
+        self.assertEqual(current["content_hash"], payload_digest(payload_x))
+        self.assertEqual(current["sequence"], 2)
+        self.assertEqual(result["outcome"], "unknown")
+        self.assertEqual(result["postcondition_result"], "indeterminate")
+        self.assertEqual(result["label"], "effect_observed_unattributed")
+        self.assertEqual(result["attribution"], "effect_observed_unattributed")
+        self.assertEqual(
+            result["evidence"]["observed_anchor"], effect_b_x["causal_anchor"]
+        )
+        self.assertEqual(
+            result["evidence"]["observed_content_hash"],
+            payload_digest(payload_x),
+        )
+        self.assertEqual(
+            result["evidence"]["observed_anchor"], current["causal_anchor"]
+        )
+
+        # Zero extra POSTs across both reconciliations.
+        self.assertEqual(self.mock.post_count, posts_before)
+        self.assertEqual(self.mock.lookup_count, 2)
+        self.assertEqual(self.mock.effect_count, 2)
 
     def test_stale_cached_post_observation_rejected_then_reconcile_done(self):
         self.mock.arm_fault("stale_post_observation", mode="cached_pre")
