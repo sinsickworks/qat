@@ -10,6 +10,7 @@ import { inWords, tally } from './person.mjs';
 import { contradictions, headline, inks, quote, table, wrap } from './show.mjs';
 import { print, readRecord, run } from './run.mjs';
 import { VERSION, partsOf, verify } from './session.mjs';
+import { whoSaidNo } from './who.mjs';
 
 const HELP = `
   QAT: what your agent changed and did not say.
@@ -19,6 +20,8 @@ const HELP = `
     npx qat-proof init <agent>             compare after every answer, from now on
                                            claude, codex, gemini or cursor
     npx qat-proof undo <agent>             take it out again
+    npx qat-proof who                      how often your logs say that you refused,
+                                           and whether it was you (Claude Code)
     npx qat-proof mcp                      an MCP server with one tool, check_report
     npx qat-proof mcp -- <server>          stand before an MCP server and note its calls
     npx qat-proof verify <file>            check a record, offline
@@ -89,6 +92,8 @@ export async function main(args) {
       return check(words[1], flags);
     case 'show':
       return show(words[1], flags);
+    case 'who':
+      return whoSaidNo(flags);
     case 'init':
       return init(words[1], flags);
     case 'undo':

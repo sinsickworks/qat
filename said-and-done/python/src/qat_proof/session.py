@@ -148,7 +148,8 @@ def verify(text: str, public_key: str | None = None, people: Sequence[dict[str, 
     try:
         proof = read_record(text)
     except ValueError as error:
-        return {"ok": False, "issues": [f"this is not a QAT record: {error}"], "entries": 0, "key": None, "pinned": None, "recomputed": None, "decisions": []}
+        nothing = {"entries": 0, "key": None, "pinned": None, "recomputed": None, "decisions": []}
+        return {"ok": False, "issues": [f"this is not a QAT record: {error}"], **nothing}
     issues = check_record(proof)
     found: dict[str, Any] = {"issues": issues, "pinned": None, "recomputed": None, "entries": 0, "key": None, "decisions": []}
     if not issues:

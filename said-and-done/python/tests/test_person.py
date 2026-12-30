@@ -40,7 +40,8 @@ def test_a_record_says_for_each_answer_who_gave_it():
 def test_words():
     case = SHARED[0]
     assert in_words(who_said(case["answer"], case["people"])) == "No, signed by Sara. The device checked who it was."
-    assert in_words(who_said({**case["answer"], "signature": None}), says="the user") == "The log says the user said no: no human signature."
+    unsigned = who_said({**case["answer"], "signature": None})
+    assert in_words(unsigned, says="the user") == "The log says the user said no: no human signature."
 
 
 def test_the_question_is_signed_together_with_the_answer():

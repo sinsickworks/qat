@@ -14,8 +14,8 @@ import textwrap
 from pathlib import Path
 
 from . import __version__
-from .record import passing_key
 from .person import in_words
+from .record import passing_key
 from .session import Result, judge, parts_of, to_record, verify, watch
 from .show import contradictions, headline, table
 from .snapshot import snapshot
