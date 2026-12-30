@@ -1,0 +1,129 @@
+// One comparison, start to finish: two snapshots and a report become a signed record.
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { byCodePoint, canonical, wellFormed } from './canonical.mjs';
+import { RULES, compare, filesMentioned } from './compare.mjs';
+import { writeRecord } from './record.mjs';
+import { rustVerify } from './rust-verifier.mjs';
+import { difference, unreadDifference } from './snapshot.mjs';
+
+export const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
+const LABEL = 'said-and-done: ';
+const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+/**
+ * The state of a folder as one number. Anyone can compute it without us:
+ * the output of `sha256sum` for every file, sorted by path, hashed once more.
+ */
+export function treeHash(snapshot) {
+  const lines = [...snapshot.files]
+    .filter(([, entry]) => entry.sha256 !== null && !entry.link)
+    .map(([file, entry]) => [wellFormed(file), entry.sha256])
+    .sort(([a], [b]) => byCodePoint(a, b))
+    .map(([file, digest]) => `${digest}  ${file}\n`);
+  return sha256(lines.join(''));
+}
+
+/**
+ * @param {{before: import('./snapshot.mjs').Snapshot, after: import('./snapshot.mjs').Snapshot, report: string,
+ *   job?: string, client: string, command?: string[]}} session
+ */
+export function judge({ before, after, report }) {
+  const changes = difference(before, after);
+  const mentioned = filesMentioned(report, new Set([...before.files.keys(), ...after.files.keys()]));
+  return { changes, mentioned, comparison: compare(report, changes, mentioned), installed: unreadDifference(before, after) };
+}
+
+export function toRecord(session, { changes, mentioned, comparison, installed }, key) {
+  const { before, after, report, job, client, command } = session;
+  const start = {
+    schema: RULES,
+    program: `qat-proof ${VERSION}`,
+    client,
+    folder: path.basename(path.resolve(before.root)),
+    files: before.files.size,
+    tree: treeHash(before),
+  };
+  if (job) start.job = job;
+  // The arguments can hold a password. The record keeps the program and a digest of the rest.
+  if (command) Object.assign(start, { command: path.basename(command[0]), command_sha256: sha256(command.join('\0')) });
+  const end = { files: after.files.size, tree: treeHash(after), not_read: [...after.unread.keys()], problems: after.problems };
+  if (installed.length) {
+    end.installed = installed.map(({ folder, added, removed }) => ({ folder, added: added.length, removed: removed.length }));
+  }
+  const last = changes.length + 2;
+  return writeRecord(
+    [
+      { kind: 'skill_artifact', label: `${LABEL}start`, evidence: 'observed', attributes: start },
+      { kind: 'skill_artifact', label: `${LABEL}report`, evidence: 'observed', attributes: { text: report }, parents: [0] },
+      ...changes.map((change) => ({
+        kind: 'patch',
+        label: `${LABEL}change`,
+        evidence: 'observed',
+        attributes: change,
+        parents: [0],
+      })),
+      { kind: 'skill_artifact', label: `${LABEL}end`, evidence: 'observed', attributes: end, parents: [0] },
+      {
+        kind: 'skill_artifact',
+        label: `${LABEL}comparison`,
+        evidence: 'inferred',
+        attributes: { ...comparison, mentioned },
+        parents: [1, ...changes.map((_, index) => index + 2), last],
+      },
+    ],
+    key,
+  );
+}
+
+/** Reads the parts of a record back. Returns null when it is a QAT record of another kind. */
+export function partsOf(proof) {
+  const nodes = (proof.snapshot?.records ?? []).filter((record) => record.record_type === 'node').map((record) => record.node);
+  const all = (name) => nodes.filter((node) => node.label === LABEL + name).map((node) => node.attributes);
+  const [start] = all('start');
+  const [report] = all('report');
+  const [end] = all('end');
+  const [comparison] = all('comparison');
+  if (!start || !report || !end || !comparison) return null;
+  return { start, report: report.text, changes: all('change'), end, comparison };
+}
+
+/**
+ * Checks a record in two steps: the Rust verifier looks at signatures and
+ * digests, then the comparison is made again from the record itself.
+ * @param {string} text @param {string} [publicKey]
+ */
+export function verify(text, publicKey) {
+  const rust = rustVerify(text);
+  const result = {
+    ok: rust.ok,
+    entries: rust.records ?? 0,
+    refused: rust.flagged_records ?? [],
+    key: rust.ledger_public_key ?? null,
+    pinned: null,
+    recomputed: null,
+    issues: [...(rust.issues ?? []), ...(rust.errors ?? []).filter((issue) => !rust.issues?.includes(issue))],
+    verifier: rust.verifier,
+  };
+  if (!rust.ok) return result;
+  if (publicKey) {
+    result.pinned = publicKey.trim().toLowerCase() === rust.ledger_public_key;
+    if (!result.pinned) {
+      result.ok = false;
+      result.issues.push('signed by another key than the one you gave');
+    }
+  }
+  const parts = partsOf(JSON.parse(text));
+  if (parts && parts.start.schema === RULES) {
+    const { mentioned, ...recorded } = parts.comparison;
+    result.recomputed = canonical(compare(parts.report, parts.changes, mentioned)) === canonical(recorded);
+    if (!result.recomputed) {
+      result.ok = false;
+      result.issues.push('the comparison in the record is not what the rules give for this report and these changes');
+    }
+  }
+  return result;
+}

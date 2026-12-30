@@ -1,0 +1,50 @@
+{
+  "name": "qat-proof",
+  "version": "0.1.0",
+  "description": "What your AI agent changed and did not say. Compares the report of an agent with the files on the disk and signs the result.",
+  "license": "Apache-2.0",
+  "author": "Yousof Almalkawi (https://steadywrk.app/yousof)",
+  "type": "module",
+  "bin": {
+    "qat-proof": "bin/qat-proof.mjs"
+  },
+  "exports": {
+    ".": "./lib/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "demo/",
+    "wasm/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yousofalali/qat.git",
+    "directory": "said-and-done/js"
+  },
+  "homepage": "https://github.com/Yousofalali/qat#readme",
+  "bugs": {
+    "url": "https://github.com/Yousofalali/qat/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "cursor",
+    "mcp",
+    "hooks",
+    "audit",
+    "provenance",
+    "evidence"
+  ]
+}

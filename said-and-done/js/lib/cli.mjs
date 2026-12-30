@@ -1,0 +1,118 @@
+import { demo } from './demo.mjs';
+import { contradictions, headline, inks, quote, table, wrap } from './show.mjs';
+import { print, readRecord, run } from './run.mjs';
+import { VERSION, partsOf, verify } from './session.mjs';
+
+const HELP = `
+  QAT: what your agent changed and did not say.
+
+    npx qat-proof                          ten seconds, no agent needed
+    npx qat-proof -- <command>             run an agent here, then compare
+    npx qat-proof verify <file>            check a record, offline
+    npx qat-proof show <file>              read a record
+
+  With --
+    --strict          exit with 3 when a change was not said
+    --out <file>      where the record goes (else ~/.qat/said/records)
+    --json            the result as JSON, on standard error
+    --look <folder>   also read a folder that is only listed, such as node_modules
+    --skip <folder>   leave a folder out
+
+  With verify
+    --key <hex>       the public key you expect. Without it you only learn
+                      that nothing was changed after signing.
+    --json            the result as JSON
+
+  Rules, limits, source: https://github.com/Yousofalali/qat
+`;
+
+/** Options before "--" are ours, the rest is the command. */
+function parse(args) {
+  const cut = args.indexOf('--');
+  const own = cut === -1 ? args : args.slice(0, cut);
+  const parsed = { words: [], flags: {}, command: cut === -1 ? null : args.slice(cut + 1) };
+  const withValue = new Set(['out', 'key', 'look', 'skip', 'job', 'html']);
+  for (let i = 0; i < own.length; i++) {
+    const match = /^--([a-z-]+)(?:=(.*))?$/.exec(own[i]);
+    if (!match) {
+      parsed.words.push(own[i]);
+      continue;
+    }
+    const [, name, inline] = match;
+    if (!withValue.has(name)) parsed.flags[name] = true;
+    else {
+      const value = inline ?? own[++i];
+      if (value === undefined) throw new Error(`--${name} needs a value`);
+      if (name === 'look' || name === 'skip') (parsed.flags[name] ??= []).push(value.replace(/[\\/]+$/, ''));
+      else parsed.flags[name] = value;
+    }
+  }
+  return parsed;
+}
+
+export async function main(args) {
+  if (args[0] === '-v' || args[0] === '--version') return void process.stdout.write(`${VERSION}\n`);
+  if (args[0] === '-h' || args[0] === '--help' || args[0] === 'help') return void process.stdout.write(`${HELP}\n`);
+  const { words, flags, command } = parse(args);
+  if (command) {
+    if (!command.length) throw new Error('nothing to run after --');
+    return run(command, { ...flags, options: { look: flags.look, skip: flags.skip } });
+  }
+  switch (words[0]) {
+    case undefined:
+    case 'demo':
+      return demo(flags);
+    case 'verify':
+      return check(words[1], flags);
+    case 'show':
+      return show(words[1], flags);
+    default:
+      throw new Error(`unknown word: ${words[0]}. Try: npx qat-proof --help`);
+  }
+}
+
+function check(file, flags) {
+  if (!file) throw new Error('which file? npx qat-proof verify <file>');
+  const result = verify(readRecord(file), flags.key);
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    return result.ok ? 0 : 1;
+  }
+  const ink = inks();
+  const say = (label, text) => process.stdout.write(`  ${ink.quiet(label.padEnd(8))}  ${wrap(text, ' '.repeat(12))}\n`);
+  process.stdout.write('\n');
+  if (!result.ok) {
+    say('refused', ink.ember(result.issues[0] ?? 'this is not a QAT record'));
+    for (const issue of result.issues.slice(1, 6)) say('', issue);
+    if (result.issues.length > 6) say('', `and ${result.issues.length - 6} more`);
+    process.stdout.write('\n');
+    return 1;
+  }
+  say('signed', `${result.entries} entries. Nothing was changed after signing.`);
+  if (result.recomputed) say('compared', 'Again, from the record itself. Same answer.');
+  if (result.pinned) say('key', 'The one you expected.');
+  else say('key', `${result.key}. You did not say whose key you expect, so this shows an unbroken record, not who made it.`);
+  process.stdout.write('\n');
+  return 0;
+}
+
+function show(file, flags) {
+  if (!file) throw new Error('which file? npx qat-proof show <file>');
+  const text = readRecord(file);
+  const checked = verify(text);
+  if (!checked.ok) {
+    check(file, flags);
+    return 1;
+  }
+  const parts = partsOf(JSON.parse(text));
+  if (!parts) throw new Error('this is a valid QAT record of another kind. Open it at https://yousofalali.github.io/qat/verify-receipt.html');
+  const { mentioned, ...comparison } = parts.comparison;
+  const result = { comparison, changes: parts.changes, installed: [] };
+  const ink = inks();
+  const say = (label, line) => process.stdout.write(`  ${ink.quiet(label.padEnd(8))}  ${wrap(line, ' '.repeat(12))}\n`);
+  process.stdout.write('\n');
+  if (parts.start.job) say('job', quote(parts.start.job));
+  say('says', parts.report ? quote(parts.report, 1200) : 'nothing');
+  print(result, null, process.stdout);
+  return 0;
+}

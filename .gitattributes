@@ -26,3 +26,6 @@ packaging/notices/rust-crates.txt text eol=lf
 docs/wasm/verify_shim.js text eol=lf
 # The Lens test compares these fixtures byte-for-byte with applyTamper() output.
 docs/wasm/*.aegis.json -text
+# The small package runs from these files as they are. One form on every system.
+said-and-done/** text=auto eol=lf
+said-and-done/js/wasm/*.wasm binary
